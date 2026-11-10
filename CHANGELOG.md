@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 (2026-11-10)
+
+- Zovo Pro panel: Pay by card (USD 19) comes first, then GitHub Sponsors, PayPal and Enter a key. A Pay by card command is in the Zovo Pro palette group. After a card payment the checkout page shows your license key.
+- README: the first line says what Zovo Pro costs and adds here, and Getting Pro explains the card checkout.
+- Nothing else changed: everything free stays free, and nothing about Pro shows until you start a Pro tool.
+
 ## 0.6.1 (2026-11-10)
 
 - "More free viewers" now starts with the Zovo extensions most related to this one. Picking one opens its Marketplace page, where you choose to install it.
