@@ -172,6 +172,11 @@
         "command": "tensorViewer.removeLicense",
         "title": "Remove Zovo Pro from this editor",
         "category": "Zovo Pro"
+      },
+      {
+        "command": "tensorViewer.payByCard",
+        "title": "Pay for Zovo Pro by card (USD 19)",
+        "category": "Zovo Pro"
       }
     ],
     "configuration": {
@@ -313,6 +318,10 @@
         {
           "command": "tensorViewer.removeLicense",
           "when": "tensorViewer.proLicensed"
+        },
+        {
+          "command": "tensorViewer.payByCard",
+          "when": "config.tensorViewer.showProFeatures || tensorViewer.proLicensed"
         }
       ]
     }
