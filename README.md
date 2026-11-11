@@ -1,11 +1,17 @@
-Zovo Pro: USD 19 once, every Zovo tool. Here it adds [2 Pro tools](#free-and-zovo-pro): compare two checkpoints and scan all tensors. Every format, the values table, pictures and Save as .npy or CSV stay free.
-
 # NPZ Viewer & NPY Viewer, PyTorch, GGUF & Safetensors (NumPy Viewer)
+
+Open NumPy `.npz` and `.npy` arrays, PyTorch checkpoints and `.gguf` and `.safetensors` models in VS Code: every tensor's name, dtype and shape, with stats, a chart and the values, without Python.
+
+![bundle_compressed.npz open in VS Code: the tensor table lists weights, signal and matrix (float32), and the selected signal array shows exact min, max, mean and std, a chart of its 5,000 values and a histogram](https://github.com/theluckystrike/tensor-viewer-vscode/raw/HEAD/images/npz-signal.png)
+
+*A real VS Code window with a compressed `.npz` file of three float32 arrays.*
+
+Pro adds [2 tools](#free-and-zovo-pro): compare two checkpoints and scan all tensors, with 3 free tries each. Every format, the values table, pictures and Save as .npy or CSV stay free.
+
+Zovo Pro: USD 19 once, for the Pro tools in every Zovo extension. Pay by card, no account needed.
 
 [![VS Code Marketplace installs](https://img.shields.io/visual-studio-marketplace/i/zovo.tensor-viewer?label=VS%20Code%20installs)](https://marketplace.visualstudio.com/items?itemName=zovo.tensor-viewer)
 [![Open VSX version](https://img.shields.io/open-vsx/v/zovo/tensor-viewer?label=Open%20VSX)](https://open-vsx.org/extension/zovo/tensor-viewer)
-
-Tensor Viewer is an NPZ and NPY viewer for NumPy arrays that also opens PyTorch `.pt`, `.pth` and `.ckpt` checkpoints and `.gguf` and `.safetensors` model files. It shows every tensor's name, dtype and shape, plus stats, a heatmap and the values, without Python.
 
 New in 0.6.0: two optional Pro tools for checkpoints, each with 3 free tries. Everything that was free stays free.
 
