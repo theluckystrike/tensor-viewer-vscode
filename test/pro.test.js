@@ -280,7 +280,7 @@ test('3 free tries per feature, then one explanation with the ways to unlock; li
   const text = real.panelDetail('Compare two checkpoints', d);
   assert.match(text, /^You used the 3 free tries on this computer\./);
   assert.match(text, /USD 19 once, for life\. It turns on Scan all tensors here/);
-  assert.match(text, /stays free\.$/);
+  assert.match(text, /stays free\.\n\nVS Code will ask to open [^\n]+\. Choose Open\.$/); // card2: the trust hint ends the panel text
   assert.ok(!/USD 15|refund/i.test(text));
   assert.strictEqual(calls.status.length, 3);
   pro = true;
