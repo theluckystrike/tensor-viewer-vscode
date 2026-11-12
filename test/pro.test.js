@@ -303,6 +303,14 @@ test('package.json: Pro commands, setting, menus, version, no old price', () => 
   assert.ok(!/frequency=one-time/.test(text));
 });
 
+// CYCLE2A (wave18): src/license/index.js accepts two more card link tags, title and status; the rest is the factory copy.
+function cycle2aUndo(s) {
+  return s
+    .replace("// CYCLE2A (wave18): + title (editor title bar menu) and status (the viewer's status bar item).\n", '')
+    .replace("'toolbar', 'ctx', 'title', 'status'];", "'toolbar', 'ctx'];")
+    .replace("{ statusbar: 'footer', 'status-bar': 'footer', explorer: 'menu'", "{ statusbar: 'footer', 'status-bar': 'footer', status: 'footer', explorer: 'menu'");
+}
+
 test('shared license module is byte-identical to the factory copy (when the factory is present)', () => {
   const factory = path.join(__dirname, '..', '..', '..', '..', '..', '..', 'factory', 'sprint', 'license');
   const alt = path.join(os.homedir(), 'plugin-market-intel-work', 'factory', 'sprint', 'license');
@@ -310,7 +318,7 @@ test('shared license module is byte-identical to the factory copy (when the fact
   if (!fs.existsSync(dir)) return;
   for (const f of ['index.js', 'license.js', 'sponsors.js']) {
     // 0.6.5: sponsors.js drops the other price amounts from its texts and comments (REACHA/REACHB price fix); the code is the same.
-    const norm = s => (f === 'sponsors.js' ? s.split('\n').filter(l => !/USD 10|\$15|\$5 a month|paid-in-total|general monthly|MONTHLY_TIER_IDS|NOTEMODS_TIER_IDS|Obsidian plugin tiers|monthlyTierIds|other-tier|\$[\d,]+ a month/.test(l)).join('\n') : s);
+    const norm = s => (f === 'sponsors.js' ? s.split('\n').filter(l => !/USD 10|\$15|\$5 a month|paid-in-total|general monthly|MONTHLY_TIER_IDS|NOTEMODS_TIER_IDS|Obsidian plugin tiers|monthlyTierIds|other-tier|\$[\d,]+ a month/.test(l)).join('\n') : f === 'index.js' ? cycle2aUndo(s) : s);
     assert.strictEqual(norm(fs.readFileSync(path.join(__dirname, '..', 'src', 'license', f), 'utf8')), norm(fs.readFileSync(path.join(dir, f), 'utf8')), f);
   }
 });

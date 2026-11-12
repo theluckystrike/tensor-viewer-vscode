@@ -421,6 +421,7 @@ function activate(context) {
     const pro = proHost.pro;
     reach = reach1Host.createReach1({ vscode, context, prefix: 'tensorViewer', tools: REACH1_TOOLS, triesLeft: f => pro.trialLeft(f), isPro: () => pro.licensed, enabled: () => vscode.workspace.getConfiguration('tensorViewer').get('showProFeatures', true) !== false });
     reach.register();
+    reach.entries(); // CYCLE2A: status bar item while a viewer is active, editor title bar menu
     context.subscriptions.push(pro.onDidChange(() => reach.refresh()));
   }
   context.subscriptions.push(
