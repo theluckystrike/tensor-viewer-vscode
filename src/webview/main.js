@@ -6,6 +6,8 @@ const { displayText, displayComplex, exactText, complexText, PRECISIONS } = requ
 (function () {
   const vscode = acquireVsCodeApi();
   const app = document.getElementById('app');
+  // REACH1: the Pro tools row (from the host, outside #app) is kept here and placed right under the header on each render.
+  const reach1Slot = document.querySelector('body > .zovo-reach1-slot');
   const saved = vscode.getState() || {};
   const S = { model: null, filter: '', sort: { key: null, dir: 1 }, selected: -1, limit: 500, tab: 'tensors', sample: null, sampleFor: -1, mdFilter: '', error: null,
     slices: {}, sliceStats: false, vpage: { row: 0, col: 0 }, vals: null, valsErr: null, prec: PRECISIONS.includes(saved.prec) ? saved.prec : 'auto',
@@ -232,6 +234,7 @@ const { displayText, displayComplex, exactText, complexText, PRECISIONS } = requ
       ? el('div', { class: 'split' }, [el('section', { class: 'list' }, [listControls(), el('div', { class: 'tablewrap', id: 'tablewrap' }, [tensorTable()])]), el('section', { class: 'detail', id: 'detail' })])
       : metadataView();
     app.replaceChildren(...[head, info, warns, tabs, body].filter(Boolean));
+    if (reach1Slot) head.after(reach1Slot);
     if (S.tab === 'tensors') renderDetail();
   }
   // Zovo Pro tools (compare two files, scan all tensors). Hidden by the setting tensorViewer.showProFeatures.

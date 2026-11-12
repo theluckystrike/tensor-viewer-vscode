@@ -17,7 +17,7 @@ New in 0.6.0: two optional Pro tools for checkpoints, each with 3 free tries. Ev
 
 - Compare two checkpoints: pick two files (two training steps, a model before and after conversion, or fp16 against a quantized GGUF) and get, for every tensor, the max and mean absolute difference, RMSE, relative L2 error, cosine similarity, how many values differ and where the largest change is. Tensors that exist in one file only or changed shape are listed too. Names match exactly, or without a `module.` or `_orig_mod.` prefix.
 - Scan all tensors: reads every value of every tensor (no sampling) and flags NaN, Inf, all-zero and constant tensors and float values of 10,000 or more, with exact min, max, mean, std and L2 norm per tensor.
-- Both open a report you can filter and save as CSV, Markdown or JSON. Start them with the "Compare with..." and "Scan all tensors" buttons at the top of the viewer, the Command Palette, or the Explorer menu (select two files for the compare).
+- Both open a report you can filter and save as CSV, Markdown or JSON. Start them with the "Compare with..." and "Scan all tensors" buttons at the top of the viewer, the Command Palette, or the Explorer menu: "Zovo Pro: Scan Tensors for NaN, Inf and Zeros" on a file, "Zovo Pro: Compare Two Checkpoints" on two selected files. A small "Pro tools" row under the viewer header shows the free tries left for each; × hides it until VS Code restarts.
 
 New in 0.4.0:
 
@@ -155,7 +155,7 @@ Zovo Pro is USD 19 once, by card, on GitHub Sponsors (the ["$19 one time" tier](
 
 - "Zovo Pro, USD 19" links and "Zovo Pro: Get Zovo Pro" in the Command Palette open one short list: "Pay by card, USD 19, no account" comes first, then GitHub Sponsors, PayPal and "Enter a key". VS Code asks once before it opens the card checkout; choose Open. After you pay, the page shows your license key (it starts with `ZOVO1.`). Paste it with "Zovo Pro: Enter Zovo Pro license key".
 - "GitHub Sponsors" in that list opens the Zovo Pro tier on GitHub Sponsors in your browser.
-- Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? A monthly sponsorship of USD 10 or more that is still running counts too. The "$15 one time" and "$5 a month" tiers on the same page are for Obsidian plugins and do not include Zovo Pro.
+- Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? The Obsidian plugin tiers on the same page do not include Zovo Pro.
 - With PayPal (no GitHub payment needed): "Pay with PayPal" (or the command "NumPy Viewer: Pay for Zovo Pro with PayPal") shows the steps and opens PayPal with the amount filled in: [USD 19 for one person](https://www.paypal.com/paypalme/najzzz/19USD) or [USD 59 for a team of 5](https://www.paypal.com/paypalme/najzzz/59USD), one key for the team. Then send the transaction ID from the PayPal receipt with the [Zovo Pro key form](https://github.com/theluckystrike/zovo-plugin-factory/issues/new?template=zovo-pro-key.yml) on GitHub. The form is public, so post only the ID. No GitHub account? Write "Zovo Pro" in the PayPal note instead. The license key comes to the email address of your PayPal account.
 - A license key starts with `ZOVO1.`. Paste it with "Zovo Pro: Enter Zovo Pro license key". Turn Pro on once: the other Zovo extensions on the same computer read it from `~/.zovo/pro.json` (readable only by you; the key, or your GitHub login and tier, never a token) and are Pro too, with no second sign-in or paste. It is checked on your computer and kept in VS Code's secret storage. "Zovo Pro: Remove Zovo Pro from this editor" removes it.
 
@@ -187,7 +187,7 @@ Zovo extensions have no ads and no tracking. They are made by [theluckystrike](h
 
 ### Need your format supported?
 
-Open a [format request](https://github.com/theluckystrike/tensor-viewer-vscode/issues/new?template=format-request.yml) with a sample file, and I reply there whether it can be done. For USD 299 once, through [this GitHub Sponsors tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679995), I add your file format or a missing feature to this extension, with tests, within 7 days.
+Open a [format request](https://github.com/theluckystrike/tensor-viewer-vscode/issues/new?template=format-request.yml) with a sample file, and I reply there whether it can be done.
 
 ## More tools by Zovo
 

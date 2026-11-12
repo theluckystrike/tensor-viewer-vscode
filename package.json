@@ -2,7 +2,7 @@
   "name": "tensor-viewer",
   "displayName": "NPZ Viewer & NPY Viewer, PyTorch, GGUF & Safetensors (NumPy Viewer)",
   "description": "NPZ and NPY viewer for NumPy arrays, plus PyTorch .pt, .pth and .ckpt checkpoints, GGUF and Safetensors models: names, shape, dtype, stats, heatmaps and images. Reloads when the file changes. Reads pickle without running it. Offline, no Python.",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -177,6 +177,18 @@
         "command": "tensorViewer.payByCard",
         "title": "Pay for Zovo Pro by card (USD 19)",
         "category": "Zovo Pro"
+      },
+      {
+        "command": "tensorViewer.zovoPro.scan",
+        "title": "Zovo Pro: Scan Tensors for NaN, Inf and Zeros"
+      },
+      {
+        "command": "tensorViewer.zovoPro.compare",
+        "title": "Zovo Pro: Compare Two Checkpoints"
+      },
+      {
+        "command": "tensorViewer.zovoPro.hideRow",
+        "title": "Zovo Pro: Hide the Pro Tools Row"
       }
     ],
     "configuration": {
@@ -273,12 +285,12 @@
           "group": "navigation@90"
         },
         {
-          "command": "tensorViewer.compareFiles",
+          "command": "tensorViewer.zovoPro.compare",
           "when": "listMultiSelection && !explorerResourceIsFolder && resourceExtname =~ /^\\.(npy|npz|safetensors|gguf|pt|pth|ckpt|bin)$/i && (config.tensorViewer.showProFeatures || tensorViewer.proLicensed)",
           "group": "3_compare@90"
         },
         {
-          "command": "tensorViewer.scanTensors",
+          "command": "tensorViewer.zovoPro.scan",
           "when": "!listMultiSelection && !explorerResourceIsFolder && resourceExtname =~ /^\\.(npy|npz|safetensors|gguf|pt|pth|ckpt|bin)$/i && (config.tensorViewer.showProFeatures || tensorViewer.proLicensed)",
           "group": "navigation@91"
         }
@@ -322,6 +334,18 @@
         {
           "command": "tensorViewer.payByCard",
           "when": "config.tensorViewer.showProFeatures || tensorViewer.proLicensed"
+        },
+        {
+          "command": "tensorViewer.zovoPro.scan",
+          "when": "false"
+        },
+        {
+          "command": "tensorViewer.zovoPro.compare",
+          "when": "false"
+        },
+        {
+          "command": "tensorViewer.zovoPro.hideRow",
+          "when": "false"
         }
       ]
     }

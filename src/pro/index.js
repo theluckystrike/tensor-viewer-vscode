@@ -6,6 +6,7 @@
 // Rules: everything that was free stays free; nothing about Pro shows on open; a Pro feature explains itself only
 // after the user clicks it with no free tries left; no network except what the user starts.
 const { createLicense } = require('../license');
+const { withSurface } = require('../reach1Host');
 
 const SKU = 'numpy-pro';
 const TRIAL_USES = 3;
@@ -52,7 +53,8 @@ function createPro({ vscode, context, prefix = 'tensorViewer', productName = 'Nu
   /** One modal, only after the user clicked a Pro feature with no free tries left. True when it got unlocked. */
   async function explain(f) {
     const x = FEATURES[f];
-    return lic.requirePro(x.title, { detail: firstSentence(x.detail), triesUsed: trialUsed(f) >= TRIAL_USES ? TRIAL_USES : 0 });
+    // REACH1: a run from the Pro tools row or the Explorer tags the card link _toolbar or _ctx.
+    return lic.requirePro(x.title, withSurface({ detail: firstSentence(x.detail), triesUsed: trialUsed(f) >= TRIAL_USES ? TRIAL_USES : 0 }));
   }
 
   /** Licensed or a free try left: the caller picks files first and calls useTrial() when the work starts. */

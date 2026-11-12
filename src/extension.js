@@ -3,6 +3,9 @@ const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
 const { buildHtml } = require('./html');
+const reach1Host = require('./reach1Host');
+const { TOOLS: REACH1_TOOLS } = require('./reach1Tools');
+let reach = null; // REACH1 Pro tools row and Explorer entries (null when the Pro tools did not start)
 const { FileSource, BufferSource } = require('./core/source');
 const { openTensorFile } = require('./core/formats');
 const { sampleTensor } = require('./core/sample');
@@ -213,7 +216,7 @@ class TensorEditorProvider {
     const dist = vscode.Uri.joinPath(ctx.extensionUri, 'dist');
     const media = vscode.Uri.joinPath(ctx.extensionUri, 'media');
     // Command links are limited to the two support commands and the settings page (footer "Hide" link).
-    panel.webview.options = { enableScripts: true, localResourceRoots: [dist, media], enableCommandUris: commandUris('tensorViewer') };
+    panel.webview.options = { enableScripts: true, localResourceRoots: [dist, media], enableCommandUris: [...commandUris('tensorViewer'), ...(reach ? reach.commandUris() : [])] };
     const uri = document.uri;
     const name = path.posix.basename(uri.path);
     panel.webview.html = buildHtml({
@@ -222,6 +225,7 @@ class TensorEditorProvider {
       styleUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(media, 'webview.css')).toString(),
       title: name,
       showSupportLinks: showLinks(vscode, 'tensorViewer'),
+      reach1: reach ? reach.slot(panel, uri) : '',
     });
 
     let disposed = false;
@@ -413,6 +417,12 @@ function activate(context) {
   registerSupport({ vscode, context, prefix: 'tensorViewer', selfId: 'zovo.tensor-viewer' });
   // The Pro tools must never stop the free viewer: if they cannot start, the viewer works without them.
   try { proHost = registerPro({ vscode, context, openSource, openTensorFile }); } catch (e) { proHost = null; console.error('Zovo Pro tools did not start:', e && e.message); }
+  if (proHost) {
+    const pro = proHost.pro;
+    reach = reach1Host.createReach1({ vscode, context, prefix: 'tensorViewer', tools: REACH1_TOOLS, triesLeft: f => pro.trialLeft(f), isPro: () => pro.licensed, enabled: () => vscode.workspace.getConfiguration('tensorViewer').get('showProFeatures', true) !== false });
+    reach.register();
+    context.subscriptions.push(pro.onDidChange(() => reach.refresh()));
+  }
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, new TensorEditorProvider(context), {
       supportsMultipleEditorsPerDocument: true,

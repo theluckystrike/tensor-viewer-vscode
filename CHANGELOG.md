@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.5 (2026-11-12)
+
+- A small "Pro tools" row under the viewer header: Scan Tensors for NaN, Inf and Zeros and Compare Two Checkpoints, each with its free tries left ("3 free tries", "2 tries left"), then "Get Zovo Pro". It sits above the tensor list, never over it. Click × to hide it until VS Code restarts. It does not show when Zovo Pro is on or when "Show Pro Features" is off.
+- Explorer right-click: the Pro entries are now named "Zovo Pro: Scan Tensors for NaN, Inf and Zeros" and "Zovo Pro: Compare Two Checkpoints".
+- The README and the GitHub Sponsors reply name only the Zovo Pro prices (USD 19, team USD 59).
+
 ## 0.6.4 (2026-11-11)
 
 - Zovo Pro links ("Zovo Pro, USD 19" and "Get Zovo Pro") now open one short list: Pay by card (USD 19, no account) first, then GitHub Sponsors, PayPal and Enter a key. Nothing about Pro shows when a file opens.
