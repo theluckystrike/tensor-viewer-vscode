@@ -1,14 +1,20 @@
 # NPZ Viewer & NPY Viewer, PyTorch, GGUF & Safetensors (NumPy Viewer)
 
-Open NumPy `.npz` and `.npy` arrays, PyTorch checkpoints and `.gguf` and `.safetensors` models in VS Code: every tensor's name, dtype and shape, with stats, a chart and the values, without Python.
+Open NumPy .npz and .npy files, PyTorch checkpoints, GGUF and safetensors in VS Code and see every tensor's name, dtype and shape, without Python.
+
+![A compressed .npz file in VS Code. The tensor table lists weights, signal and matrix. Clicking signal shows its exact stats and a chart of 5,000 values, then matrix shows a heatmap.](https://github.com/theluckystrike/tensor-viewer-vscode/raw/HEAD/images/list2-first.gif)
+
+- Exact min, max, mean and std, a chart or heatmap, and the values table.
+- PyTorch pickles are read without running them, and unsafe ones are flagged.
+- Save any array as .npy or CSV.
+
+Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds Compare two checkpoints and Scan all tensors, with 3 free tries each. Pay by card, no account needed ([what is free and what is Pro](#free-and-zovo-pro)).
+
+## More about it
 
 ![bundle_compressed.npz open in VS Code: the tensor table lists weights, signal and matrix (float32), and the selected signal array shows exact min, max, mean and std, a chart of its 5,000 values and a histogram](https://github.com/theluckystrike/tensor-viewer-vscode/raw/HEAD/images/npz-signal.png)
 
 *A real VS Code window with a compressed `.npz` file of three float32 arrays.*
-
-Pro adds [2 tools](#free-and-zovo-pro): compare two checkpoints and scan all tensors, with 3 free tries each. Every format, the values table, pictures and Save as .npy or CSV stay free.
-
-Zovo Pro: USD 19 once, for the Pro tools in every Zovo extension. Pay by card, no account needed.
 
 [![VS Code Marketplace installs](https://img.shields.io/visual-studio-marketplace/i/zovo.tensor-viewer?label=VS%20Code%20installs)](https://marketplace.visualstudio.com/items?itemName=zovo.tensor-viewer)
 [![Open VSX version](https://img.shields.io/open-vsx/v/zovo/tensor-viewer?label=Open%20VSX)](https://open-vsx.org/extension/zovo/tensor-viewer)
