@@ -1,8 +1,8 @@
 {
   "name": "tensor-viewer",
-  "displayName": "NPZ Viewer & NPY Viewer, PyTorch, GGUF & Safetensors (NumPy Viewer)",
-  "description": "NPZ and NPY viewer for NumPy arrays, plus PyTorch .pt, .pth and .ckpt checkpoints, GGUF and Safetensors models: names, shape, dtype, stats, heatmaps and images. Reloads when the file changes. Reads pickle without running it. Offline, no Python.",
-  "version": "0.6.6",
+  "displayName": "NumPy Viewer: NPZ, Safetensors",
+  "description": "NumPy viewer for NPZ and NPY arrays, plus PyTorch .pt, .pth and .ckpt checkpoints, GGUF and Safetensors models: names, shape, dtype, stats, heatmaps and images. Reloads when the file changes. Reads pickle without running it. Offline, no Python.",
+  "version": "0.6.7",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -20,20 +20,20 @@
     "Visualization"
   ],
   "keywords": [
+    "numpy",
+    "numpy viewer",
     "npz viewer",
     "npy viewer",
-    "numpy viewer",
-    "gguf viewer",
     "safetensors viewer",
+    "safetensors",
+    "gguf viewer",
     "pytorch viewer",
     "pth viewer",
-    "pt viewer",
     "tensor viewer",
+    "pt viewer",
     "npz",
     "npy",
-    "numpy",
     "gguf",
-    "safetensors",
     "pth",
     "ckpt",
     "tensor",
@@ -197,6 +197,11 @@
       {
         "command": "tensorViewer.zovoPro.status",
         "title": "Zovo Pro Tools (status bar)"
+      },
+      {
+        "command": "tensorViewer.enterKey",
+        "title": "Enter a key",
+        "category": "Zovo Pro"
       }
     ],
     "configuration": {
@@ -362,6 +367,10 @@
         {
           "command": "tensorViewer.zovoPro.status",
           "when": "false"
+        },
+        {
+          "command": "tensorViewer.enterKey",
+          "when": "config.tensorViewer.showProFeatures || tensorViewer.proLicensed"
         }
       ],
       "editor/title": [

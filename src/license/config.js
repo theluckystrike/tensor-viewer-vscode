@@ -8,5 +8,21 @@ module.exports = {
   "gumroad_pro_url": "",
   "gumroad_team": "",
   "pro_extensions": 22,
-  "card_buy_url": "https://license.zovo.one/buy/zovo-pro"
+  "card_buy_url": "https://license.zovo.one/buy/zovo-pro",
+  "listing": "tensor",
+  "pro_info": {
+    "triesKey": "tensorViewer.proTrial",
+    "tools": [
+      {
+        "id": "scan",
+        "title": "Scan Tensors for NaN, Inf and Zeros",
+        "line": "Reads every value of every tensor in the file (no sampling) and flags NaN, Inf, all-zero and constant tensors and very large values, with exact min, max, mean, std and L2 norm per tensor."
+      },
+      {
+        "id": "compare",
+        "title": "Compare Two Checkpoints",
+        "line": "Reads every value of two tensor files (NumPy, PyTorch, Safetensors or GGUF, also two different formats) and lists, per tensor: max and mean absolute difference, RMSE."
+      }
+    ]
+  }
 };
