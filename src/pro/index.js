@@ -54,7 +54,7 @@ function createPro({ vscode, context, prefix = 'tensorViewer', productName = 'Nu
   async function explain(f) {
     const x = FEATURES[f];
     // REACH1: a run from the Pro tools row or the Explorer tags the card link _toolbar or _ctx.
-    return lic.requirePro(x.title, withSurface({ detail: firstSentence(x.detail), triesUsed: trialUsed(f) >= TRIAL_USES ? TRIAL_USES : 0 }));
+    return lic.requirePro(x.title, withSurface({ detail: firstSentence(x.detail), triesUsed: trialUsed(f) >= TRIAL_USES ? TRIAL_USES : 0, toolId: f })); // OFFER: toolId = proinfo tool id
   }
 
   /** Licensed or a free try left: the caller picks files first and calls useTrial() when the work starts. */

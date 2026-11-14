@@ -278,9 +278,9 @@ test('3 free tries per feature, then one explanation with the ways to unlock; li
   const { createLicense } = require('../src/license');
   const real = createLicense({ vscode: { window: {}, commands: { registerCommand: () => ({ dispose() {} }) } }, context: { subscriptions: [], secrets: { get: async () => undefined, onDidChange: () => ({ dispose() {} }) }, globalState: { get: () => undefined, update: async () => {} } }, sku: 'numpy-pro', name: 'Zovo', product: 'NumPy Viewer', proTools: ['Compare two checkpoints', 'Scan all tensors'] });
   const text = real.panelDetail('Compare two checkpoints', d);
-  assert.match(text, /^You used the 3 free tries on this computer\./);
-  assert.match(text, /USD 19 once, for life\. It turns on Scan all tensors here/);
-  assert.match(text, /stays free\.\n\nVS Code will ask to open [^\n]+\. Choose Open\.$/); // card2: the trust hint ends the panel text
+  assert.match(text, /^One key turns on Pro in every Zovo extension, for life\. USD 19 once\.\n\nYou used the 3 free tries of Compare two checkpoints on this computer\./); // OFFERAPPLY: value line first
+  assert.match(text, /It also turns on Scan all tensors here\./);
+  assert.match(text, /stays free\.\n\nVS Code will ask to open [^\n]+\. Choose Open\.\nThe card page shows BeLikeNative, our payments account\.$/); // OFFER: the seller line ends the panel text
   assert.ok(!/USD 15|refund/i.test(text));
   assert.strictEqual(calls.status.length, 3);
   pro = true;
