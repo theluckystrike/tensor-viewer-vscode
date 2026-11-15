@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.11 (2026-11-15)
+
+- "Get Zovo Pro" in the Pro tools row and in the status bar Pro tools list now opens the Zovo Pro buy page on license.zovo.one directly, the same page the Pro panel's "Pay by card" opens. The "Zovo Pro" tab still opens from the Command Palette. Nothing opens unless you click.
+- Command Palette: "Get Zovo Pro (USD 19 once, all Zovo extensions)", without a count of extensions.
+- No price change. Free features stay free; each Pro tool still has 1 free try.
+
 ## 0.6.10 (2026-11-15)
 
 - New Pro tool, Save an edited copy: keep or drop tensors, rename them (one by one or by replacing a prefix), cast them to float32, float16, bfloat16 or int8, edit the safetensors metadata, and save a new `.safetensors` or `.npz` file. The open file is never changed. Values are read and written a run at a time, and the copy is read back before it counts. Casts that round values are marked, and the saved message says how many values became Inf.
