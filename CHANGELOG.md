@@ -4,6 +4,7 @@
 
 - Pro tools now have 1 free try each (it was 3). The first use of a Pro tool runs in full; the next click on it opens its Pro window. If you already used a tool before this update, its next use opens the Pro window too. Keys and Pro stay as they are, and nothing that is free became Pro.
 - The Pro tools row, the status bar list, the button tips and the Zovo Pro tab say "1 free try" or "0 tries left", and the Pro window says "You used the free try of" the tool. Prices and free features are unchanged. Nothing new shows on open.
+- The Pro tools row in the viewer now shows the tries left when you come back to the viewer tab after a Pro tool ran (it showed the count from when the tab opened).
 
 ## 0.6.8 (2026-11-14)
 

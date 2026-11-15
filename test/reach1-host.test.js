@@ -153,3 +153,20 @@ test('reach1: package.json has one "Zovo Pro: <tool>" command per tool, hidden f
   assert.ok(palette.some((m) => m.command === hide && m.when === 'false'), 'the close command is hidden from the palette');
   assert.ok(!ctx.some((m) => m.command === hide), 'the close command is not in the Explorer menu');
 });
+
+test('TRIES1: a viewer tab that comes back (retainContextWhenHidden off) gets the current row, not the one it opened with', () => {
+  let left = 1;
+  const { r } = setup({ left: () => left });
+  const sent = [];
+  let viewFn = null;
+  const p = { visible: true, webview: { postMessage: (m) => { sent.push(m); return Promise.resolve(true); } }, onDidDispose() {}, onDidChangeViewState: (fn) => { viewFn = fn; } };
+  assert.match(r.slot(p, 'file:///a'), /1 free try/);
+  left = 0; // the try is used while the report tab covers the viewer
+  p.visible = false; viewFn({ webviewPanel: p });
+  assert.strictEqual(sent.length, 0, 'nothing sent to a hidden tab');
+  p.visible = true; viewFn({ webviewPanel: p });
+  assert.strictEqual(sent.length, 1);
+  assert.strictEqual(sent[0].type, 'zovo-reach1');
+  assert.match(sent[0].html, /0 tries left/);
+  assert.doesNotMatch(sent[0].html, /1 free try/);
+});

@@ -114,7 +114,13 @@ function createReach1({ vscode, context, prefix, tools, triesLeft, isPro, enable
     if (panel && !views.has(panel)) {
       views.set(panel, uri);
       if (typeof panel.onDidDispose === 'function') panel.onDidDispose(() => { views.delete(panel); updateEntry(); });
-      if (typeof panel.onDidChangeViewState === 'function') panel.onDidChangeViewState(() => updateEntry());
+      // TRIES1: the viewer runs with retainContextWhenHidden off, so a tab that comes back reloads the HTML it was
+      // opened with ("1 free try") and a redraw sent while it was hidden is lost. Send the current row when it shows.
+      if (typeof panel.onDidChangeViewState === 'function') panel.onDidChangeViewState((e) => {
+        updateEntry();
+        const p = (e && e.webviewPanel) || panel;
+        if (p.visible && views.has(panel)) { try { p.webview.postMessage({ type: 'zovo-reach1', html: rowHtml(views.get(panel)) }); } catch (err) { /* disposed */ } }
+      });
     } else if (panel) views.set(panel, uri);
     updateEntry();
     return `<div class="zovo-reach1-slot">${rowHtml(uri)}</div>`;
