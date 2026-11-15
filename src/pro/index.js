@@ -2,14 +2,16 @@
 // NumPy Viewer's Pro layer on top of the shared Zovo license module (src/license, copied unchanged from
 // factory/sprint/license). The module answers isPro('numpy-pro') from local caches (GitHub Sponsors unlock or an
 // offline ZOVO1 license key) and owns the unlock, Get Pro and remove commands. This file adds the feature texts and
-// 3 free tries per feature.
+// 1 free try per feature (3 before TRIES1, 15 Nov 2026).
 // Rules: everything that was free stays free; nothing about Pro shows on open; a Pro feature explains itself only
 // after the user clicks it with no free tries left; no network except what the user starts.
 const { createLicense } = require('../license');
 const { withSurface } = require('../reach1Host');
 
 const SKU = 'numpy-pro';
-const TRIAL_USES = 3;
+// TRIES1 (15 Nov 2026, owner decision): 1 free try per Pro tool (was 3). A user who used 1 to 3 tries under the old
+// limit has none left: the next click on that tool shows the Pro window. Keys and Pro are not touched.
+const TRIAL_USES = 1;
 const TRIAL_KEY = 'tensorViewer.proTrial';
 
 const FEATURES = {
@@ -46,7 +48,8 @@ function createPro({ vscode, context, prefix = 'tensorViewer', productName = 'Nu
     m[f] = trialUsed(f) + 1;
     await context.globalState.update(TRIAL_KEY, m);
     const left = trialLeft(f);
-    vscode.window.setStatusBarMessage(`${productName}: free try of ${FEATURES[f].title.toLowerCase()}, ${left} left on this computer.`, 6000);
+    const name = FEATURES[f].title.toLowerCase();
+    vscode.window.setStatusBarMessage(left > 0 ? `${productName}: free try of ${name}, ${left} left on this computer.` : `${productName}: you used the free try of ${name} on this computer, 0 left.`, 6000);
     emitter.fire(false);
   }
 

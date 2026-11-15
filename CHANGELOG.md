@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.9 (2026-11-15)
+
+- Pro tools now have 1 free try each (it was 3). The first use of a Pro tool runs in full; the next click on it opens its Pro window. If you already used a tool before this update, its next use opens the Pro window too. Keys and Pro stay as they are, and nothing that is free became Pro.
+- The Pro tools row, the status bar list, the button tips and the Zovo Pro tab say "1 free try" or "0 tries left", and the Pro window says "You used the free try of" the tool. Prices and free features are unchanged. Nothing new shows on open.
+
 ## 0.6.8 (2026-11-14)
 
 - After paying by card, "Open in VS Code" on the license page turns Zovo Pro on here in one click, with one message. VS Code asks first whether NumPy Viewer may open the link. A link with a broken or wrong key changes nothing and shows one error. "Copy key" and "Enter a key" still work.

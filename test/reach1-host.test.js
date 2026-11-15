@@ -39,16 +39,16 @@ function fakePanel() {
 
 test('reach1: module version is 2026-11-12.reach1', () => {
   const lic = require(path.join(root, 'src', process.env.ZOVO_LICENSE_DIR || 'license', 'index.js'));
-  assert.strictEqual(lic.MODULE_VERSION, '2026-11-14.offer'); // OFFERAPPLY: offer module
+  assert.strictEqual(lic.MODULE_VERSION, '2026-11-15.tries1'); // TRIES1: 1 free try (OFFERAPPLY: offer module)
 });
 
-test('reach1: tries labels in the row (3 free tries, N tries left, 0 tries left)', () => {
-  const counts = { 0: 3, 1: 2, 2: 0 };
+test('reach1: tries labels in the row (1 free try, 0 tries left)', () => {
+  const counts = { 0: 1, 1: 0, 2: 0 };
   const { r } = setup({ left: (id) => counts[TOOLS.findIndex((t) => t.id === id)] ?? 1 });
   const html = r.rowHtml('file:///tmp/a');
-  assert.match(html, /3 free tries/);
-  if (TOOLS.length > 1) assert.match(html, /2 tries left/);
-  if (TOOLS.length > 2) assert.match(html, /0 tries left/);
+  assert.match(html, /1 free try/);
+  assert.doesNotMatch(html, /3 free tries/);
+  if (TOOLS.length > 1) assert.match(html, /0 tries left/);
   for (const t of TOOLS) assert.ok(html.includes(`command:${PREFIX}.zovoPro.${t.id}?`), t.id);
   assert.match(html, /Get Zovo Pro/);
   assert.ok(html.includes(`command:${PREFIX}.getPro?`));
@@ -57,10 +57,10 @@ test('reach1: tries labels in the row (3 free tries, N tries left, 0 tries left)
   assert.doesNotMatch(html, /<script|onclick=/i);
 });
 
-test('reach1: one try used shows "2 tries left", one left shows "1 try left"', () => {
-  assert.strictEqual(host.MODULE.triesLabel(2), '2 tries left');
-  assert.strictEqual(host.MODULE.triesLabel(1), '1 try left');
-  assert.strictEqual(host.MODULE.triesLabel(3), '3 free tries');
+test('reach1 (TRIES1): the unused tool shows "1 free try", the used one "0 tries left"', () => {
+  assert.strictEqual(host.MODULE.DEFAULT_TRIES, 1);
+  assert.strictEqual(host.MODULE.triesLabel(1), '1 free try');
+  assert.strictEqual(host.MODULE.triesLabel(0), '0 tries left');
 });
 
 test('reach1: surface tags: Explorer click runs with ctx, row click with toolbar, then clears', async () => {
@@ -119,16 +119,16 @@ test('reach1: no row with no tools, with Pro on, or with the Pro setting off', (
 });
 
 test('reach1: live labels after a tool run (refresh posts the new row)', async () => {
-  let left = 3;
+  let left = 1; // TRIES1
   const { r, vscode } = setup({ left: () => left });
   const p = fakePanel();
   r.slot(p, 'file:///a');
-  left = 2;
+  left = 0;
   const t = TOOLS[0];
   if (typeof t.ctx !== 'function' && typeof t.view !== 'function') {
     await vscode._commands.get(`${PREFIX}.zovoPro.${t.id}`)({ surface: 'toolbar', uri: 'file:///a' });
   } else r.refresh();
-  assert.match(p.sent.at(-1).html, /2 tries left/);
+  assert.match(p.sent.at(-1).html, /0 tries left/);
   p.dispose();
   r.refresh();
   assert.strictEqual(p.sent.filter((m) => m.type === 'zovo-reach1').length, 1, 'no message to a closed viewer');

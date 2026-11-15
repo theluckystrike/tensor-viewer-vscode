@@ -257,7 +257,7 @@ function mockVscode() {
   return { vscode, context, calls };
 }
 
-test('3 free tries per feature, then one explanation with the ways to unlock; licensed never asks', async () => {
+test('1 free try per feature (TRIES1, was 3), then one explanation with the ways to unlock; licensed never asks', async () => {
   const { createPro, TRIAL_USES } = require('../src/pro');
   const { vscode, context, calls } = mockVscode();
   let pro = false;
@@ -265,28 +265,30 @@ test('3 free tries per feature, then one explanation with the ways to unlock; li
   const license = { isPro: () => pro, onDidChange: () => ({ dispose() {} }), ready: Promise.resolve(), refresh: () => Promise.resolve(), handleUri: () => false,
     requirePro: async (title, detail) => { asked.push({ title, detail }); return false; } };
   const p = createPro({ vscode, context, license });
-  assert.strictEqual(TRIAL_USES, 3);
-  for (let i = 0; i < 3; i++) { assert.strictEqual(await p.allowed('compare'), true); await p.useTrial('compare'); }
+  assert.strictEqual(TRIAL_USES, 1);
+  for (let i = 0; i < TRIAL_USES; i++) { assert.strictEqual(await p.allowed('compare'), true); await p.useTrial('compare'); }
   assert.strictEqual(p.trialLeft('compare'), 0);
-  assert.strictEqual(p.trialLeft('scan'), 3, 'tries are per feature');
+  assert.strictEqual(p.trialLeft('scan'), 1, 'tries are per feature');
   assert.strictEqual(await p.allowed('compare'), false);
   assert.strictEqual(asked.length, 1);
   // EXEC14: structured panel text ({ detail, triesUsed }); the shared module adds the price and "stays free".
   const d = asked[0].detail;
-  assert.equal(d.triesUsed, 3);
+  assert.equal(d.triesUsed, 1);
   assert.match(d.detail, /^Reads every value of two tensor files/);
   const { createLicense } = require('../src/license');
   const real = createLicense({ vscode: { window: {}, commands: { registerCommand: () => ({ dispose() {} }) } }, context: { subscriptions: [], secrets: { get: async () => undefined, onDidChange: () => ({ dispose() {} }) }, globalState: { get: () => undefined, update: async () => {} } }, sku: 'numpy-pro', name: 'Zovo', product: 'NumPy Viewer', proTools: ['Compare two checkpoints', 'Scan all tensors'] });
   const text = real.panelDetail('Compare two checkpoints', d);
-  assert.match(text, /^One key turns on Pro in every Zovo extension, for life\. USD 19 once\.\n\nYou used the 3 free tries of Compare two checkpoints on this computer\./); // OFFERAPPLY: value line first
+  assert.match(text, /^One key turns on Pro in every Zovo extension, for life\. USD 19 once\.\n\nYou used the free try of Compare two checkpoints on this computer\./);
+  assert.ok(!/3 free tries/.test(text)); // OFFERAPPLY: value line first
   assert.match(text, /It also turns on Scan all tensors here\./);
   assert.match(text, /stays free\.\n\nVS Code will ask to open [^\n]+\. Choose Open\.\nThe card page shows BeLikeNative, our payments account\.$/); // OFFER: the seller line ends the panel text
   assert.ok(!/USD 15|refund/i.test(text));
-  assert.strictEqual(calls.status.length, 3);
+  assert.strictEqual(calls.status.length, 1);
+  assert.match(calls.status[0], /^NumPy Viewer: you used the free try of compare two checkpoints on this computer, 0 left\.$/);
   pro = true;
   assert.strictEqual(await p.allowed('compare'), true);
   await p.useTrial('scan');
-  assert.strictEqual(p.trialLeft('scan'), 3, 'a licensed run does not use a try');
+  assert.strictEqual(p.trialLeft('scan'), 1, 'a licensed run does not use a try');
   assert.strictEqual(asked.length, 1);
 });
 
@@ -349,15 +351,15 @@ test('VERP1: scan of a file with no readable tensor shows a message and keeps th
     secrets: { get: async k => secrets.get(k), store: async (k, v) => { secrets.set(k, v); }, delete: async k => { secrets.delete(k); }, onDidChange: () => ({ dispose() {} }) } };
   const host = registerPro({ vscode, context, openSource: async () => { throw new Error('not used'); }, openTensorFile: async () => { throw new Error('not used'); } });
   const trials = () => host.pro.trials().scan;
-  assert.strictEqual(trials(), 3);
+  assert.strictEqual(trials(), 1); // TRIES1: 1 free try
   await host.runScan({ tensors: [] }, 'evil.pt');
   await host.runScan({ tensors: [{ name: 'x', readable: false, numel: 2 ** 40 }] }, 'shape-bomb.pt');
-  assert.strictEqual(trials(), 3, 'no try used: ' + shown.join(' | '));
+  assert.strictEqual(trials(), 1, 'no try used: ' + shown.join(' | '));
   assert.strictEqual(panels.length, 0);
   assert.match(shown[0], /^WARN evil\.pt has no tensor values this viewer can read, so there is nothing to scan\. Your free try was not used\.$/);
   const m = await open('gpt2_tiny.safetensors');
   await host.runScan(m.model || m, 'gpt2_tiny.safetensors');
-  assert.strictEqual(trials(), 2, 'a real scan uses one try');
+  assert.strictEqual(trials(), 0, 'a real scan uses the free try');
   assert.strictEqual(panels.length, 1);
   await m.close();
 });
