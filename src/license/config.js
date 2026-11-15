@@ -22,6 +22,16 @@ module.exports = {
         "id": "compare",
         "title": "Compare Two Checkpoints",
         "line": "Reads every value of two tensor files (NumPy, PyTorch, Safetensors or GGUF, also two different formats) and lists, per tensor: max and mean absolute difference, RMSE."
+      },
+      {
+        "id": "edit",
+        "title": "Save Edited Copy",
+        "line": "Keep, rename and cast tensors (float32, float16, bfloat16, int8), edit the metadata, and save a new .safetensors or .npz file. The open file is never changed."
+      },
+      {
+        "id": "summary",
+        "title": "Summary by Module and Dtype",
+        "line": "Parameters and bytes per module (a tree by dotted names) and per type, and the size of all weights at float16, int8 and 4-bit. Save it as Markdown or CSV."
       }
     ]
   }

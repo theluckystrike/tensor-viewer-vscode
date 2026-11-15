@@ -2,7 +2,7 @@
   "name": "tensor-viewer",
   "displayName": "NumPy Viewer: NPZ, Safetensors",
   "description": "NumPy viewer for NPZ and NPY arrays, plus PyTorch .pt, .pth and .ckpt checkpoints, GGUF and Safetensors models: names, shape, dtype, stats, heatmaps and images. Reloads when the file changes. Reads pickle without running it. Offline, no Python.",
-  "version": "0.6.9",
+  "version": "0.6.10",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -149,6 +149,16 @@
         "category": "NumPy Viewer Pro"
       },
       {
+        "command": "tensorViewer.saveEditedCopy",
+        "title": "Save an Edited Copy (Safetensors or NPZ)",
+        "category": "NumPy Viewer Pro"
+      },
+      {
+        "command": "tensorViewer.moduleSummary",
+        "title": "Summary by Module and Dtype",
+        "category": "NumPy Viewer Pro"
+      },
+      {
         "command": "tensorViewer.getPro",
         "title": "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)",
         "category": "Zovo Pro"
@@ -185,6 +195,14 @@
       {
         "command": "tensorViewer.zovoPro.compare",
         "title": "Zovo Pro: Compare Two Checkpoints"
+      },
+      {
+        "command": "tensorViewer.zovoPro.edit",
+        "title": "Zovo Pro: Save Edited Copy"
+      },
+      {
+        "command": "tensorViewer.zovoPro.summary",
+        "title": "Zovo Pro: Summary by Module and Dtype"
       },
       {
         "command": "tensorViewer.zovoPro.hideRow",
@@ -238,7 +256,7 @@
         "tensorViewer.showProFeatures": {
           "type": "boolean",
           "default": true,
-          "description": "Show the Zovo Pro tools (the Compare with... and Scan all tensors buttons with their PRO badge, and the Pro commands). Turn it off to see only the free viewer. A Zovo Pro license always shows them."
+          "description": "Show the Zovo Pro tools (the Compare with..., Scan all tensors, Summary by module and Save edited copy... buttons with their PRO badge, and the Pro commands). Turn it off to see only the free viewer. A Zovo Pro license always shows them."
         }
       }
     },
@@ -306,6 +324,16 @@
           "command": "tensorViewer.zovoPro.scan",
           "when": "!listMultiSelection && !explorerResourceIsFolder && resourceExtname =~ /^\\.(npy|npz|safetensors|gguf|pt|pth|ckpt|bin)$/i && (config.tensorViewer.showProFeatures || tensorViewer.proLicensed)",
           "group": "navigation@91"
+        },
+        {
+          "command": "tensorViewer.zovoPro.summary",
+          "when": "!listMultiSelection && !explorerResourceIsFolder && resourceExtname =~ /^\\.(npy|npz|safetensors|gguf|pt|pth|ckpt|bin)$/i && (config.tensorViewer.showProFeatures || tensorViewer.proLicensed)",
+          "group": "navigation@92"
+        },
+        {
+          "command": "tensorViewer.zovoPro.edit",
+          "when": "!listMultiSelection && !explorerResourceIsFolder && resourceExtname =~ /^\\.(npy|npz|safetensors|gguf|pt|pth|ckpt|bin)$/i && (config.tensorViewer.showProFeatures || tensorViewer.proLicensed)",
+          "group": "navigation@93"
         }
       ],
       "editor/title/context": [
@@ -322,6 +350,14 @@
         },
         {
           "command": "tensorViewer.scanTensors",
+          "when": "config.tensorViewer.showProFeatures || tensorViewer.proLicensed"
+        },
+        {
+          "command": "tensorViewer.saveEditedCopy",
+          "when": "config.tensorViewer.showProFeatures || tensorViewer.proLicensed"
+        },
+        {
+          "command": "tensorViewer.moduleSummary",
           "when": "config.tensorViewer.showProFeatures || tensorViewer.proLicensed"
         },
         {
@@ -354,6 +390,14 @@
         },
         {
           "command": "tensorViewer.zovoPro.compare",
+          "when": "false"
+        },
+        {
+          "command": "tensorViewer.zovoPro.edit",
+          "when": "false"
+        },
+        {
+          "command": "tensorViewer.zovoPro.summary",
           "when": "false"
         },
         {

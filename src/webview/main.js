@@ -237,7 +237,7 @@ const { displayText, displayComplex, exactText, complexText, PRECISIONS } = requ
     if (reach1Slot) head.after(reach1Slot);
     if (S.tab === 'tensors') renderDetail();
   }
-  // Zovo Pro tools (compare two files, scan all tensors). Hidden by the setting tensorViewer.showProFeatures.
+  // Zovo Pro tools (compare two files, scan all tensors, summary by module, save an edited copy). Hidden by the setting tensorViewer.showProFeatures.
   // A click asks the host, which checks the license or a free try; nothing about Pro shows on its own.
   function proButtons() {
     const p = S.pro;
@@ -249,7 +249,9 @@ const { displayText, displayComplex, exactText, complexText, PRECISIONS } = requ
     const t = p.trials || {};
     box.append(
       btn('pro-compare', 'compare', 'Compare with...', 'Compare every tensor of this file with another file: max and mean difference, RMSE, cosine', t.compare),
-      btn('pro-scan', 'scan', 'Scan all tensors', 'Read every value of every tensor and flag NaN, Inf, all-zero and constant tensors', t.scan));
+      btn('pro-scan', 'scan', 'Scan all tensors', 'Read every value of every tensor and flag NaN, Inf, all-zero and constant tensors', t.scan),
+      btn('pro-summary', 'summary', 'Summary by module', 'Parameters and bytes per module and per type, and the size at float16, int8 and 4-bit', t.summary),
+      btn('pro-edit', 'edit', 'Save edited copy...', 'Keep, rename and cast tensors, edit the metadata, and save a new .safetensors or .npz file', t.edit));
     return box;
   }
   function fact(label, value, title) { return el('div', { class: 'fact', title }, [el('span', { class: 'fl', text: label }), el('span', { class: 'fv', text: value })]); }

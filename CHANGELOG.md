@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.10 (2026-11-15)
+
+- New Pro tool, Save an edited copy: keep or drop tensors, rename them (one by one or by replacing a prefix), cast them to float32, float16, bfloat16 or int8, edit the safetensors metadata, and save a new `.safetensors` or `.npz` file. The open file is never changed. Values are read and written a run at a time, and the copy is read back before it counts. Casts that round values are marked, and the saved message says how many values became Inf.
+- New Pro tool, Summary by module and dtype: parameters and bytes per module, as a tree by the dotted parts of the names, and per type, with the size of all weights at float32, float16, int8 and 4-bit. Save it as Markdown, CSV or JSON.
+- Each new tool has 1 free try, like the other Pro tools. Every use counts, in any file. Cancel, Escape and errors use no try. They are in the viewer header, the Pro tools row, the Command Palette, the Explorer menu and the Zovo Pro tab.
+- Prices and free features are unchanged. Nothing new shows on open.
+
 ## 0.6.9 (2026-11-15)
 
 - Pro tools now have 1 free try each (it was 3). The first use of a Pro tool runs in full; the next click on it opens its Pro window. If you already used a tool before this update, its next use opens the Pro window too. Keys and Pro stay as they are, and nothing that is free became Pro.

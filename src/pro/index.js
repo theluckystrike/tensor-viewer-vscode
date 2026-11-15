@@ -23,6 +23,15 @@ const FEATURES = {
     title: 'Scan all tensors',
     detail: 'Reads every value of every tensor in the file (no sampling) and flags NaN, Inf, all-zero and constant tensors and very large values, with exact min, max, mean, std and L2 norm per tensor. Save the report as CSV, Markdown or JSON.',
   },
+  // PROVAL3 (15 Nov 2026): the two most-asked missing tools in the tensor viewer reviews and issues.
+  edit: {
+    title: 'Save an edited copy',
+    detail: 'Writes a new .safetensors or .npz file with the tensors you keep, renamed, cast to float32, float16, bfloat16 or int8, and with your metadata header. Values are streamed a run at a time, the open file is never changed, and the copy is read back to check it.',
+  },
+  summary: {
+    title: 'Summary by module and dtype',
+    detail: 'Groups every tensor by module (the dotted parts of its name) and by type, with parameters, bytes and share per group and the size of all weights at float16, int8 and 4-bit, in a tree you can fold. Save it as Markdown, CSV or JSON.',
+  },
 };
 
 // EXEC14: the shared module (buy path v2) writes the price, the other Pro tools, the count of Zovo extensions and

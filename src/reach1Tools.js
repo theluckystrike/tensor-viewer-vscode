@@ -7,5 +7,8 @@ const PREFIX = 'tensorViewer';
 const TOOLS = [
   { id: 'scan', title: 'Scan Tensors for NaN, Inf and Zeros', ctx: 'tensorViewer.scanTensors', view: 'tensorViewer.scanTensors', menu: { replace: 'tensorViewer.scanTensors' } },
   { id: 'compare', title: 'Compare Two Checkpoints', ctx: 'tensorViewer.compareFiles', view: 'tensorViewer.compareFiles', menu: { replace: 'tensorViewer.compareFiles' } },
+  // PROVAL3: the two new tools; their Explorer entries are the zovoPro commands themselves (no older entry).
+  { id: 'edit', title: 'Save Edited Copy', ctx: 'tensorViewer.saveEditedCopy', view: 'tensorViewer.saveEditedCopy' },
+  { id: 'summary', title: 'Summary by Module and Dtype', ctx: 'tensorViewer.moduleSummary', view: 'tensorViewer.moduleSummary' },
 ];
 module.exports = { PREFIX, TOOLS };

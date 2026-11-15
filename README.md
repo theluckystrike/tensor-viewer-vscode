@@ -8,7 +8,7 @@ Open NumPy .npz and .npy files, PyTorch checkpoints, GGUF and safetensors in VS 
 - PyTorch pickles are read without running them, and unsafe ones are flagged.
 - Save any array as .npy or CSV.
 
-Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds Compare two checkpoints and Scan all tensors, with 1 free try each. Pay by card, no account needed ([what is free and what is Pro](#free-and-zovo-pro)).
+Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds four tools, with 1 free try each: Compare two checkpoints, Scan all tensors, Save an edited copy (keep, rename and cast tensors into a new .safetensors or .npz file) and Summary by module and dtype. Pay by card, no account needed ([what is free and what is Pro](#free-and-zovo-pro)).
 
 ## More about it
 
@@ -18,6 +18,12 @@ Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on yo
 
 [![VS Code Marketplace installs](https://img.shields.io/visual-studio-marketplace/i/zovo.tensor-viewer?label=VS%20Code%20installs)](https://marketplace.visualstudio.com/items?itemName=zovo.tensor-viewer)
 [![Open VSX version](https://img.shields.io/open-vsx/v/zovo/tensor-viewer?label=Open%20VSX)](https://open-vsx.org/extension/zovo/tensor-viewer)
+
+New in 0.6.10: two more Pro tools, each with 1 free try. Everything that was free stays free.
+
+- Save an edited copy: pick the tensors to keep, rename them (one by one, or replace a prefix such as `model.` in all names), cast them to float32, float16, bfloat16 or int8, and edit the safetensors metadata header. Then save a new `.safetensors` or `.npz` file. Typical jobs: drop the optimizer state from a checkpoint, turn a `.pt` file into `.safetensors` so it loads without pickle, or halve a float32 model with bfloat16. The open file is never changed, and the copy is named `<name>.edited.safetensors` unless you pick another name. Values are read and written a run at a time, so a big file is never loaded whole. A cast that rounds values is marked before you save, and int8 is offered only for integer tensors, where it stops on a value that does not fit instead of clipping it. The copy is read back with the viewer before it counts.
+- Summary by module and dtype: parameters, bytes and share per module, as a tree by the dotted parts of the tensor names (`model.layers.0.self_attn`) that you can fold, plus a table by type with bits per weight and the size of all weights at float32, float16, int8 and 4-bit. Repeated blocks such as `layers.0` to `layers.31` show their count and size. Save it as Markdown, CSV or JSON. Only the header is read, so it takes under a second even for a large model.
+- Start them with the "Save edited copy..." and "Summary by module" buttons at the top of the viewer, the Pro tools row, the Command Palette ("NumPy Viewer Pro: Save an Edited Copy", "NumPy Viewer Pro: Summary by Module and Dtype") or the Explorer menu on a file.
 
 New in 0.6.0: two optional Pro tools for checkpoints, each with 1 free try. Everything that was free stays free.
 
@@ -138,7 +144,7 @@ Deflated `.npz` entries can't be read at an offset. For those, the header comes 
 | `tensorViewer.maxRemoteFileMB` | 512 | Files not on local disk are read whole, up to this size |
 | `tensorViewer.autoReload` | true | Read the file again when it changes on disk, keeping the selected tensor |
 | `tensorViewer.askForRating` | true | Ask for a rating after 2 files opened without an error in 2 sessions at least 4 hours apart. "Rate it" opens the Marketplace review page in VS Code and the Open VSX one in Cursor, Windsurf and VSCodium. "Later" asks one more time after 7 days, "No thanks" never again. It never asks after an error. Turn it off with `false`. |
-| `tensorViewer.showProFeatures` | true | Off: hide the Compare with... and Scan all tensors buttons and the Pro commands, so you see only the free viewer. With a Zovo Pro license they always show. |
+| `tensorViewer.showProFeatures` | true | Off: hide the Compare with..., Scan all tensors, Summary by module and Save edited copy... buttons and the Pro commands, so you see only the free viewer. With a Zovo Pro license they always show. |
 
 The Values table reads only the cells on the page, so a page of a 10 GB tensor costs a few KB.
 
@@ -146,14 +152,16 @@ The Values table reads only the cells on the page, so a page of a 10 GB tensor c
 
 Everything this viewer did before 0.6.0 is free and stays free: every format, stats, histograms, heatmaps and pictures, the values table, slices, raw arrays and Save as .npy or CSV.
 
-Two tools for professional work are part of Zovo Pro, and each has 1 free try on your computer:
+Four tools for professional work are part of Zovo Pro, and each has 1 free try on your computer. Every use counts, in any file: after the free try, the next click on that tool opens the Zovo Pro window.
 
 | Pro tool | What you get |
 |---|---|
 | Compare two checkpoints | Every value of every tensor of two files is read. Per tensor: max and mean absolute difference, RMSE, relative L2 error (`‖A − B‖ / ‖A‖`), cosine similarity, the number of values that differ, the index of the largest difference and NaN mismatches. Also: tensors in one file only, shape changes and type changes. Works across formats (`.safetensors` against `.pt`, `.gguf` against `.npz`), on quantized GGUF tensors and on Fortran-order arrays. |
 | Scan all tensors | Every value of every tensor is read, not a sample. Flags NaN, Inf, all-zero tensors, constant tensors and float values of 10,000 or more; shows exact min, max, mean, std, L2 norm and the share of zeros per tensor. |
+| Save an edited copy | Keep or drop each tensor, rename it, cast it to float32, float16, bfloat16 or int8, edit the metadata header, and save a new `.safetensors` or `.npz` file. Works from every format the viewer opens, including GGUF (dequantized) and PyTorch files. The open file is never written. One save uses the try; Cancel uses none. |
+| Summary by module and dtype | Parameters, bytes and share per module (a tree you can fold) and per type, bits per weight, and the size of all weights at float32, float16, int8 and 4-bit. Save it as Markdown, CSV or JSON. |
 
-Both show a report with a filter ("Only tensors that differ", "Only tensors to check") and save it as CSV, Markdown or JSON. A notification shows the progress, and Cancel stops a long run. A 7B model in fp16 is about 14 GB, so the compare reads 28 GB from disk; expect about a minute on a fast SSD.
+Compare and Scan show a report with a filter ("Only tensors that differ", "Only tensors to check") and save it as CSV, Markdown or JSON. A notification shows the progress, and Cancel stops a long run. A 7B model in fp16 is about 14 GB, so the compare reads 28 GB from disk; expect about a minute on a fast SSD.
 
 ### Getting Pro
 

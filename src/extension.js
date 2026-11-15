@@ -19,7 +19,7 @@ const { registerSupport, commandUris, showLinks } = require('./support');
 const { registerPro } = require('./proHost');
 
 let rating = { success() {}, failure() {} };
-let proHost = null; // Zovo Pro tools (compare, scan); set in activate()
+let proHost = null; // Zovo Pro tools (compare, scan, edit, summary); set in activate()
 const proState = () => (proHost ? proHost.state() : { show: false, licensed: false, trials: {} });
 
 const VIEW_TYPE = 'tensorViewer.view';
@@ -341,6 +341,8 @@ class TensorEditorProvider {
       if (msg.type === 'pro') {
         if (!proHost) return;
         if (msg.action === 'compare') await proHost.runCompare(model, name, uri);
+        else if (msg.action === 'edit') await proHost.runEdit(uri);
+        else if (msg.action === 'summary') await proHost.runSummary(uri);
         else await proHost.runScan(model, name, uri);
         return;
       }

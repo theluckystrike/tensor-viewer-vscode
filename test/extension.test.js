@@ -157,7 +157,7 @@ test('support: the footer shows by default and tensorViewer.showSupportLinks=fal
       await provider.resolveCustomEditor(provider.openCustomDocument(vscodeMock.Uri.file(path.join(FIX, 'tiny-llama-q8.gguf'))), f.panel);
       assert.strictEqual(/id="zovo-support"/.test(f.panel.webview.html), shown, JSON.stringify(settings));
       assert.strictEqual(f.panel.webview.html.includes('command:tensorViewer.getPro?%5B%22footer%22%5D'), shown); // the footer link (the REACH1 row has its own, tagged toolbar)
-      assert.deepStrictEqual(f.panel.webview.options.enableCommandUris, ['tensorViewer.supportDeveloper', 'tensorViewer.moreViewers', 'tensorViewer.getPro', 'tensorViewer.payWithPayPal', 'workbench.action.openSettings', 'tensorViewer.zovoPro.scan', 'tensorViewer.zovoPro.compare', 'tensorViewer.zovoPro.hideRow', 'tensorViewer.getPro']); // + REACH1 row commands
+      assert.deepStrictEqual(f.panel.webview.options.enableCommandUris, ['tensorViewer.supportDeveloper', 'tensorViewer.moreViewers', 'tensorViewer.getPro', 'tensorViewer.payWithPayPal', 'workbench.action.openSettings', 'tensorViewer.zovoPro.scan', 'tensorViewer.zovoPro.compare', 'tensorViewer.zovoPro.edit', 'tensorViewer.zovoPro.summary', 'tensorViewer.zovoPro.hideRow', 'tensorViewer.getPro']); // + REACH1 row commands (PROVAL3: edit, summary)
       f.dispose();
     }
   } finally { vscodeMock.workspace.getConfiguration = orig; }

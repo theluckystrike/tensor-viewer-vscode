@@ -1,6 +1,10 @@
 'use strict';
 // Host side of the Pro tools: the commands, the free tries, the progress notification and the report panel.
-// The tools read the files and write only a report file the user picks in a save dialog.
+// The tools read the files and write only a report file the user picks in a save dialog, or (Save an edited copy)
+// a new tensor file the user picks. The open file is never written.
+// Free tries (PROVAL3, as for the older tools): every use is checked with pro.allowed() in any file, tab or session;
+// a try is used only when the output is there (the summary shown, the copy written and read back). Escape, Cancel,
+// an empty file or an error use no try.
 const path = require('path');
 const { createPro } = require('./pro');
 const { compareModels } = require('./pro/compare');
@@ -8,6 +12,11 @@ const { scanModel } = require('./pro/scan');
 const { describe } = require('./pro/describe');
 const { render } = require('./pro/table');
 const { openReportPanel } = require('./pro/panel');
+const fs = require('fs');
+const { checkPlan, writeCopy, verifyCopy, copyName, editorModel } = require('./pro/rewrite');
+const { openEditPanel } = require('./pro/editPanel');
+const { summarize, renderSummary } = require('./pro/summary');
+const { openSummaryPanel } = require('./pro/summaryPanel');
 
 const TENSOR_EXT = ['npy', 'npz', 'safetensors', 'gguf', 'pt', 'pth', 'ckpt', 'bin'];
 // Gate builds only (esbuild define); release builds trust only the live key inside src/license.
@@ -18,10 +27,10 @@ const baseName = uri => path.posix.basename(uri.path);
 
 /**
  * deps: { vscode, context, openSource(uri), openTensorFile(source, name) }
- * Returns { pro, state(), runCompare(modelA, nameA, uriA), runScan(model, name), onDidChange }
+ * Returns { pro, state(), runCompare(modelA, nameA, uriA), runScan(model, name), runEdit(uri), runSummary(uri), onDidChange }
  */
-function registerPro({ vscode, context, openSource, openTensorFile, prefix = 'tensorViewer' }) {
-  const pro = createPro({ vscode, context, prefix, testKey: TEST_KEY || undefined });
+function registerPro({ vscode, context, openSource, openTensorFile, prefix = 'tensorViewer', license }) {
+  const pro = createPro({ vscode, context, prefix, testKey: TEST_KEY || undefined, license }); // license: tests only
   const show = () => vscode.workspace.getConfiguration(prefix).get('showProFeatures', true) !== false;
   const state = () => ({ show: show() || pro.licensed, licensed: pro.licensed, trials: pro.trials() });
 
@@ -138,7 +147,155 @@ function registerPro({ vscode, context, openSource, openTensorFile, prefix = 'te
     }
   }
 
+  const sizeText = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(2)} GB`);
+  const sameFile = (a, b) => a.toString() === b.toString() || (a.scheme === 'file' && b.scheme === 'file' && path.resolve(a.fsPath) === path.resolve(b.fsPath));
+
+  /** PROVAL3: summary by module and dtype of a file (header data only). */
+  async function runSummary(uri) {
+    if (!(await pro.allowed('summary'))) return;
+    if (!uri) uri = await pickFile('Summary by module and dtype of a file', 'Summarize');
+    if (!uri) return;
+    let opened;
+    try { opened = await openModel(uri); } catch (e) { vscode.window.showErrorMessage(`Could not open ${baseName(uri)}. ${e.message || e}`); return; }
+    const name = baseName(uri);
+    try {
+      if (!(opened.model.tensors || []).length) {
+        vscode.window.showWarningMessage(`${name} has no tensors, so there is no summary to show. Your free try was not used.`);
+        return;
+      }
+      const report = summarize(opened.model, name);
+      const stem = `summary-${name}`.replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 120);
+      openSummaryPanel({ vscode, viewType: `${prefix}.proSummary`, title: `Summary: ${name}`, report, onSave: async format => {
+        const ext = format;
+        const target = await vscode.window.showSaveDialog({
+          defaultUri: vscode.Uri.joinPath(uri, '..', `${stem}.${ext}`),
+          filters: format === 'csv' ? { CSV: ['csv'] } : format === 'md' ? { Markdown: ['md'] } : { JSON: ['json'] },
+          saveLabel: 'Save summary', title: 'Save the summary',
+        });
+        if (!target) return;
+        if (sameFile(target, uri)) { vscode.window.showErrorMessage('Pick another file name. The summary never writes over a tensor file.'); return; }
+        await vscode.workspace.fs.writeFile(target, Buffer.from(renderSummary(format, report), 'utf8'));
+        const a = await vscode.window.showInformationMessage(`Saved ${baseName(target)}.`, 'Open');
+        if (a === 'Open') await vscode.commands.executeCommand('vscode.open', target);
+      } });
+      await pro.useTrial('summary');
+      return report;
+    } catch (e) {
+      vscode.window.showErrorMessage(`The summary stopped. ${e.message || e}`);
+    } finally {
+      await opened.source.close();
+    }
+  }
+
+  /** Write the copy to target (a temp file renamed at the end on disk; one write elsewhere, up to 512 MB). */
+  async function writeTarget(checked, target, token, report) {
+    const opts = { cancelled: () => token.isCancellationRequested, progress: report };
+    if (target.scheme === 'file') {
+      const tmp = `${target.fsPath}.part-${process.pid}-${Date.now()}`;
+      const fh = await fs.promises.open(tmp, 'wx');
+      let r = { done: false };
+      try {
+        r = await writeCopy(checked, async b => { await fh.write(b); }, opts);
+        await fh.close();
+        if (r.done) await fs.promises.rename(tmp, target.fsPath);
+      } finally {
+        await fh.close().catch(() => {});
+        if (!r.done) await fs.promises.unlink(tmp).catch(() => {});
+      }
+      return r;
+    }
+    const chunks = [];
+    let n = 0;
+    const r = await writeCopy(checked, async b => {
+      n += b.length;
+      if (n > 512 * 1048576) throw new Error('Files outside local disk are written in one piece, up to 512 MB. Save to a local folder instead.');
+      chunks.push(Buffer.from(b));
+    }, opts);
+    if (r.done) await vscode.workspace.fs.writeFile(target, Buffer.concat(chunks));
+    return r;
+  }
+
+  /** PROVAL3: Save an edited copy. Opens the editor; each Save checks the try again and writes a NEW file. */
+  async function runEdit(uri) {
+    if (!(await pro.allowed('edit'))) return;
+    if (!uri) uri = await pickFile('Save an edited copy of a file', 'Edit a copy');
+    if (!uri) return;
+    let opened;
+    try { opened = await openModel(uri); } catch (e) { vscode.window.showErrorMessage(`Could not open ${baseName(uri)}. ${e.message || e}`); return; }
+    const name = baseName(uri);
+    const model = opened.model;
+    const data = editorModel(model, name);
+    if (!data.tensors.some(t => t.per.safetensors.writable || t.per.npz.writable)) {
+      await opened.source.close();
+      vscode.window.showWarningMessage(`${name} has no tensor this viewer can copy, so there is nothing to save. Your free try was not used.`);
+      return;
+    }
+    let stat0 = null;
+    try { stat0 = await vscode.workspace.fs.stat(uri); } catch (e) { stat0 = null; }
+    let busy = false, closed = false;
+    const panel = openEditPanel({ vscode, viewType: `${prefix}.proEdit`, title: `Edit a copy: ${name}`, data, onMessage: async m => {
+      if (m.type === 'close') { panel.dispose(); return; }
+      if (busy) return;
+      busy = true;
+      const post = x => { if (!closed) panel.webview.postMessage(x); };
+      try { await saveOnce(m.plan, post); } finally { busy = false; if (closed) opened.source.close(); }
+    } });
+    // A save in progress keeps the source open until it ends.
+    panel.onDidDispose(() => { closed = true; if (!busy) opened.source.close(); });
+
+    async function saveOnce(plan, post) {
+      // Every save is a use: checked again here, so a try used in another tab or file is seen.
+      if (!(await pro.allowed('edit'))) { post({ type: 'result', ok: false, text: 'Not saved. Save an edited copy is part of Zovo Pro.' }); return; }
+      const checked = checkPlan(model, plan);
+      if (!checked.ok) { post({ type: 'result', ok: false, text: checked.errors.slice(0, 5).join(' ') }); return; }
+      try {
+        const st = await vscode.workspace.fs.stat(uri);
+        if (stat0 && (st.size !== stat0.size || st.mtime !== stat0.mtime)) { post({ type: 'result', ok: false, text: `${name} changed on disk since this editor opened. Close it and open the editor again.` }); return; }
+      } catch (e) { /* a file that cannot be stat'ed is read as it was opened */ }
+      const target = await vscode.window.showSaveDialog({
+        defaultUri: vscode.Uri.joinPath(uri, '..', copyName(name, checked.format)),
+        filters: checked.format === 'npz' ? { 'NumPy .npz': ['npz'] } : { Safetensors: ['safetensors'] },
+        saveLabel: 'Save copy', title: `Save the edited copy of ${name}`,
+      });
+      if (!target) { post({ type: 'result', ok: false, text: 'Not saved. No free try was used.' }); return; }
+      if (sameFile(target, uri)) {
+        const text = `Pick another file name. Save an edited copy never writes over ${name}.`;
+        vscode.window.showErrorMessage(text); post({ type: 'result', ok: false, text }); return;
+      }
+      const label = baseName(target);
+      post({ type: 'busy', on: true, text: `Saving ${label}...` });
+      let r;
+      try {
+        r = await withProgress(`Saving ${label}`, o => writeTarget(checked, target, { get isCancellationRequested() { return o.cancelled(); } }, o.progress));
+      } catch (e) {
+        const text = `Could not save ${label}. ${e.message || e} Nothing was written; no free try was used.`;
+        vscode.window.showErrorMessage(text); post({ type: 'result', ok: false, text }); return;
+      }
+      if (!r.done) { post({ type: 'result', ok: false, text: 'Saving was stopped. Nothing was written; no free try was used.' }); return; }
+      // Read the copy back with the viewer's own reader before the try counts.
+      let v;
+      try {
+        const back = await openModel(target);
+        try { v = await verifyCopy(checked, back.model); } finally { await back.source.close(); }
+      } catch (e) { v = { ok: false, problems: [e.message || String(e)] }; }
+      if (!v.ok) {
+        const text = `${label} was written but did not read back as planned: ${v.problems.slice(0, 3).join(' ')} No free try was used.`;
+        vscode.window.showErrorMessage(text); post({ type: 'result', ok: false, text }); return;
+      }
+      await pro.useTrial('edit');
+      const inf = r.overflow ? ` ${r.overflow.toLocaleString('en-US')} values were too large for the new type and became Inf (${Object.keys(r.perTensor).slice(0, 3).join(', ')}${Object.keys(r.perTensor).length > 3 ? ', ...' : ''}).` : '';
+      const text = `Saved ${label}: ${checked.items.length.toLocaleString('en-US')} tensors, ${sizeText(r.written)}. It reads back in the viewer.${inf}`;
+      post({ type: 'result', ok: true, text });
+      const a = await (r.overflow ? vscode.window.showWarningMessage(text, 'Open copy') : vscode.window.showInformationMessage(text, 'Open copy'));
+      if (a === 'Open copy') await vscode.commands.executeCommand('vscode.openWith', target, 'tensorViewer.view');
+      return { target, checked, result: r, verify: v };
+    }
+    return panel;
+  }
+
   context.subscriptions.push(
+    vscode.commands.registerCommand(`${prefix}.saveEditedCopy`, arg => runEdit(isUri(arg) ? arg : tensorUri(activeUri()))),
+    vscode.commands.registerCommand(`${prefix}.moduleSummary`, arg => runSummary(isUri(arg) ? arg : tensorUri(activeUri()))),
     vscode.commands.registerCommand(`${prefix}.compareFiles`, (arg, list) => {
       const two = Array.isArray(list) && list.length >= 2 && list.every(isUri) ? list : null;
       if (two) return runCompare(null, null, two[0], two[1]);
@@ -147,7 +304,7 @@ function registerPro({ vscode, context, openSource, openTensorFile, prefix = 'te
     vscode.commands.registerCommand(`${prefix}.scanTensors`, arg => runScan(null, null, isUri(arg) ? arg : tensorUri(activeUri()))),
     vscode.window.registerUriHandler({ handleUri: uri => pro.handleUri(uri) }),
   );
-  return { pro, state, runCompare, runScan, onDidChange: pro.onDidChange };
+  return { pro, state, runCompare, runScan, runEdit, runSummary, onDidChange: pro.onDidChange };
 }
 
 module.exports = { registerPro, TENSOR_EXT };
