@@ -278,9 +278,10 @@ test('1 free try per feature (TRIES1, was 3), then one explanation with the ways
   const { createLicense } = require('../src/license');
   const real = createLicense({ vscode: { window: {}, commands: { registerCommand: () => ({ dispose() {} }) } }, context: { subscriptions: [], secrets: { get: async () => undefined, onDidChange: () => ({ dispose() {} }) }, globalState: { get: () => undefined, update: async () => {} } }, sku: 'numpy-pro', name: 'Zovo', product: 'NumPy Viewer', proTools: ['Compare two checkpoints', 'Scan all tensors'] });
   const text = real.panelDetail('Compare two checkpoints', d);
-  assert.match(text, /^One key turns on Pro in every Zovo extension, for life\. USD 19 once\.\n\nYou used the free try of Compare two checkpoints on this computer\./);
+  // CONV3 (REACH1 pick 2): the short panel; the value line names the tool, no list of the other tools.
+  assert.match(text, /^One key turns on Pro in every Zovo extension, for life\. USD 19 once\.\n\nYou tried Compare two checkpoints once for free\. Zovo Pro keeps it on for every file, with the other 3 Pro tools of NumPy Viewer\.\nReads every value/);
   assert.ok(!/3 free tries/.test(text)); // OFFERAPPLY: value line first
-  assert.match(text, /It also turns on Scan all tensors here\./);
+  assert.doesNotMatch(text, /It also turns on|free try used/);
   assert.match(text, /stays free\.\n\nVS Code will ask to open [^\n]+\. Choose Open\.\nThe card page shows BeLikeNative, our payments account\.$/); // OFFER: the seller line ends the panel text
   assert.ok(!/USD 15|refund/i.test(text));
   assert.strictEqual(calls.status.length, 1);

@@ -81,7 +81,7 @@ test('cycle2a: the license module tags card links _title and _status', () => {
   assert.strictEqual(lic.surfaceOf({ surface: 'toolbar' }), 'toolbar', 'REACH1 tags unchanged');
   assert.strictEqual(lic.surfaceOf(uriOf('file:///a')), 'menu', 'Explorer and editor menus unchanged');
   assert.strictEqual(lic.surfaceOf('statusbar'), 'footer', 'the old footer alias stays');
-  assert.strictEqual(lic.MODULE_VERSION, '2026-11-15.conv2'); // TRIES1: 1 free try (OFFERAPPLY: offer module)
+  assert.strictEqual(lic.MODULE_VERSION, '2026-11-16.conv3'); // TRIES1: 1 free try (OFFERAPPLY: offer module)
 });
 
 test('cycle2a: nothing shows at activation: no item, no pick, no message', () => {
@@ -101,7 +101,7 @@ test('cycle2a: the status bar item shows only while one of our viewers is the ac
   assert.strictEqual(item.visible, false, 'viewer open but not active');
   a.focus(true);
   assert.strictEqual(item.visible, true, 'viewer active');
-  assert.match(item.text, /Pro tools/);
+  assert.match(item.text, /^\$\(tools\) .+: 1 free try$/); // CONV3: the status bar names a tool with a free try left
   assert.match(item.tooltip, /1 free try/); // TRIES1
   assert.doesNotMatch(item.tooltip, /3 free tries/);
   for (const t of TOOLS) assert.ok(item.tooltip.includes(t.title), t.title);

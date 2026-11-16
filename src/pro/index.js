@@ -7,6 +7,7 @@
 // after the user clicks it with no free tries left; no network except what the user starts.
 const { createLicense } = require('../license');
 const { withSurface } = require('../reach1Host');
+const reach1 = require('../license/reach1');
 
 const SKU = 'numpy-pro';
 // TRIES1 (15 Nov 2026, owner decision): 1 free try per Pro tool (was 3). A user who used 1 to 3 tries under the old
@@ -66,7 +67,11 @@ function createPro({ vscode, context, prefix = 'tensorViewer', productName = 'Nu
   async function explain(f) {
     const x = FEATURES[f];
     // REACH1: a run from the Pro tools row or the Explorer tags the card link _toolbar or _ctx.
-    return lic.requirePro(x.title, withSurface({ detail: firstSentence(x.detail), triesUsed: trialUsed(f) >= TRIAL_USES ? TRIAL_USES : 0, toolId: f })); // OFFER: toolId = proinfo tool id
+    // CONV3 (REACH1 pick 2, the Hex 0.3.14 panel): one value line names the tool and the file of the free try
+    // (license/reach1.js valueLine, the file kept by the Pro tools row; module { value }), then the tool's text.
+    // tools: [] drops the "N of 1 free try used" list (the row and the status bar still show each tool's free try).
+    const value = reach1.valueLine({ tool: x.title, file: reach1.triedOn(context.globalState, f), tried: trialUsed(f) >= TRIAL_USES, others: Object.keys(FEATURES).length - 1, product: productName });
+    return lic.requirePro(x.title, withSurface({ detail: firstSentence(x.detail), value, triesUsed: trialUsed(f) >= TRIAL_USES ? TRIAL_USES : 0, toolId: f, tools: [] })); // OFFER: toolId = proinfo tool id
   }
 
   /** Licensed or a free try left: the caller picks files first and calls useTrial() when the work starts. */
