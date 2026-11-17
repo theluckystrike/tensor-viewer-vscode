@@ -10,6 +10,13 @@ Open NumPy .npz and .npy files, PyTorch checkpoints, GGUF and safetensors in VS 
 
 Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds four tools, with 1 free try each: Compare two checkpoints, Scan all tensors, Save an edited copy (keep, rename and cast tensors into a new .safetensors or .npz file) and Summary by module and dtype. Pay by card, no account needed ([what is free and what is Pro](#free-and-zovo-pro)).
 
+## Teams and companies
+
+- Zovo Pro Team is the company licence: USD 59 once for a team of 5, one key, the Pro tools in every Zovo extension that has them. [See Zovo Pro Team](https://license.zovo.one/buy/zovo-pro-team?client_reference_id=readme-tensor)
+- Commercial use is allowed.
+- The key is checked on your computer, so it works offline. No account and no subscription.
+- Invoice with your company name and tax ID on request: support@zovo.one.
+
 ## More about it
 
 ![bundle_compressed.npz open in VS Code: the tensor table lists weights, signal and matrix (float32), and the selected signal array shows exact min, max, mean and std, a chart of its 5,000 values and a histogram](https://github.com/theluckystrike/tensor-viewer-vscode/raw/HEAD/images/npz-signal.png)
