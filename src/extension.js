@@ -219,6 +219,9 @@ class TensorEditorProvider {
     panel.webview.options = { enableScripts: true, localResourceRoots: [dist, media], enableCommandUris: [...commandUris('tensorViewer'), ...(reach ? reach.commandUris() : [])] };
     const uri = document.uri;
     const name = path.posix.basename(uri.path);
+    // EXP3 (CONV6 T7): the local count of the files opened with the viewer, for the Pro panel's maker note. A count and
+    // short hashes in globalState only; nothing shows.
+    try { if (proHost && proHost.pro && proHost.pro.license && typeof proHost.pro.license.noteOpen === 'function') proHost.pro.license.noteOpen(uri); } catch (e) { /* optional */ }
     panel.webview.html = buildHtml({
       cspSource: panel.webview.cspSource,
       scriptUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(dist, 'webview.js')).toString(),

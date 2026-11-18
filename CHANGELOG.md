@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.14 (2026-11-18)
+
+- Each Zovo Pro tool in the Pro tools row now has a small "PRO" mark. After you use its free try, it also has a lock mark. The status bar Pro tools list shows the same marks ("PRO", and a lock after the free try).
+- The Zovo Pro window opens only when you click a Pro tool after its free try. Its first button is now "Pay with GitHub Sponsors (USD 19 once)". The card button is second. "See details" is third and opens the Zovo Pro page on license.zovo.one, as before.
+- The Zovo Pro window also says "Free features stay free. USD 19 once funds the Pro tools." and the number of files you opened with NumPy Viewer. Only this computer keeps that number. It is not sent anywhere.
+- No price change. Free features stay free. Each Pro tool still has 1 free try. Nothing shows when a file opens.
+
 ## 0.6.13 (2026-11-17)
 
 - README: a new "Teams and companies" section. Zovo Pro Team (USD 59 once, a team of 5) is the company licence. Commercial use is allowed, the key works offline, and you can ask for an invoice with your tax ID.
