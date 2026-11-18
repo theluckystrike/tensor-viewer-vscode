@@ -13,7 +13,10 @@ const host = require(path.join(root, 'src/reach1Host.js'));
 const P = require(path.join(root, 'src/pro/index.js'));
 const src = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 // The panel buttons in the order the module gives them (first ones), and the button that opens the card link.
-const PANEL_FIRST = ['Pay USD 19 by card', 'See details'];
+const PANEL_FIRST = ['Pay with GitHub Sponsors (USD 19 once)', 'Pay USD 19 by card', 'See details'];
+const PRODUCT = 'NumPy Viewer';
+const PREFIX = 'tensorViewer';
+const SPONSORS_BUTTON = 'Pay with GitHub Sponsors (USD 19 once)';
 const CARD_BUTTON = 'Pay USD 19 by card';
 
 class EventEmitter { constructor() { this.fns = []; this.event = (fn) => { this.fns.push(fn); return { dispose() {} }; }; } fire(v) { this.fns.forEach((f) => f(v)); } dispose() {} }
@@ -70,6 +73,15 @@ test('EXP3 tensor: the real Pro panel: buttons, _panel_tensor card link, maker n
   assert.match(f.log.modal[0].detail, /Free features stay free\. USD 19 once funds the Pro tools\. You opened 2 files with NumPy Viewer\. Only this computer keeps that count\./);
   assert.strictEqual(f.log.opened.length, 1);
   assert.match(f.log.opened[0], /^https:\/\/license\.zovo\.one\/pay\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_panel_tensor$/);
+  // SPON1: the first button, Pay with GitHub Sponsors, opens the license Worker /gh/ link with the panel tag
+  const h = fakeEnv(SPONSORS_BUTTON);
+  const lic3 = IDX.createLicense({ vscode: h.vscode, context: h.context, sku: P.SKU, name: 'Zovo', product: PRODUCT, commandPrefix: PREFIX, cardBuyUrl: 'https://license.zovo.one/buy/zovo-pro', listing: 'tensor', rails: [stubRail()], sharedFile: '' });
+  const pro3 = P.createPro({ vscode: h.vscode, context: h.context, license: lic3 });
+  h.store.set(P.TRIAL_KEY, { scan: 1 });
+  await pro3.allowed('scan');
+  assert.strictEqual(h.log.opened.length, 1);
+  assert.match(h.log.opened[0], /^https:\/\/license\.zovo\.one\/gh\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_panel_tensor(&lang=en)?$/);
+  assert.doesNotMatch(h.log.opened[0], /stripe\.com|github\.com/);
   const g = fakeEnv('See details');
   const lic2 = IDX.createLicense({ vscode: g.vscode, context: g.context, sku: P.SKU, name: 'Zovo', product: 'NumPy Viewer', commandPrefix: 'tensorViewer', cardBuyUrl: 'https://license.zovo.one/buy/zovo-pro', listing: 'tensor', rails: [stubRail()], sharedFile: '' });
   const pro2 = P.createPro({ vscode: g.vscode, context: g.context, license: lic2 });
