@@ -2,7 +2,7 @@
   "name": "tensor-viewer",
   "displayName": "NumPy Viewer: NPZ, Safetensors",
   "description": "NumPy viewer for NPZ and NPY arrays, plus PyTorch .pt, .pth and .ckpt checkpoints, GGUF and Safetensors models: names, shape, dtype, stats, heatmaps and images. Reloads when the file changes. Reads pickle without running it. Offline, no Python.",
-  "version": "0.6.14",
+  "version": "0.6.15",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -225,6 +225,11 @@
     "configuration": {
       "title": "Tensor Viewer",
       "properties": {
+        "zovo.tensor.trial.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the button \"Try all Pro tools for 7 days\" in the Zovo Pro window. The window opens only when you click a Pro tool after its free try. Set it to off to remove the trial button. A trial that started stays on until its end."
+        },
         "tensorViewer.sampleValues": {
           "type": "number",
           "default": 2000000,

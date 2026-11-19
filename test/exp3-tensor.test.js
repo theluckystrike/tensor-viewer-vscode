@@ -41,7 +41,7 @@ function fakeEnv(answer) {
 const stubRail = () => ({ id: 'github-sponsors', ready: Promise.resolve(), isPro: () => false, unlock: async () => ({ pro: false }), refresh: async () => false, remove: async () => {}, state: () => null, onDidChange: () => ({ dispose() {} }) });
 
 test('EXP3 tensor: the row style carries the PRO and lock marks', () => {
-  assert.match(IDX.MODULE_VERSION, /^2026-11-1[78]\./);
+  assert.match(IDX.MODULE_VERSION, /^2026-11-1[789]\./);
   const css = host.style('n');
   assert.ok(css.includes('.zovo-reach1-pro') && css.includes('.zovo-reach1-lock'));
   const html = R.renderToolbarRow({ tools: [{ id: 'scan', title: 'Scan Tensors for NaN, Inf and Zeros', command: 'tensorViewer.zovoPro.scan' }, { id: 'compare', title: 'Compare Two Checkpoints', command: 'tensorViewer.zovoPro.compare' }], tries: { scan: 0, compare: 1 }, commandPrefix: 'tensorViewer' });
