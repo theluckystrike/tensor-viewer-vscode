@@ -134,6 +134,16 @@
 // - Card first in the Pro panel of a Pro tool (requirePro) and in the trial-end panel too. Both buttons stay.
 // - A badge click by a paid user shows one message (Pro is on). During a trial the panel has no trial button.
 // - The panel opens only after the click. Nothing on open. No price change, no new tier. Free stays free.
+// CONV8FIX (wave18, 20 Nov 2026, version 2026-11-20.conv8b). The CONV8 order stays (owner yes, CONV7 section 5).
+// - Order of the items given to showInformationMessage: the 7-day trial (only while no trial ever started and the
+//   trial setting is on), "Pay USD 19 by card", "Pay with GitHub Sponsors (USD 19 once)", See details, PayPal, Enter a
+//   key, Not now. The trial-end panel: card, Sponsors, See details, Enter a key. VS Code makes the first item the
+//   primary (blue) button. On Windows it draws the row as given. On macOS and Linux it draws the row in reverse and puts
+//   its own Cancel next to the primary button, so the trial is the blue button on the right and the card button is
+//   left of Cancel. Gates read the order from the primary button (API.md, CONV8FIX).
+// - After a card click (a card button in any panel, payByCard, the buy pick, the info tab), no panel and no buy pick
+//   offers GitHub Sponsors again in this extension: on 19 Nov a buyer paid by card, then again by Sponsors.
+// - vscode://<id>/license with no valid key: one error message (ACTIVATE_ERROR), as /activate. Before: nothing.
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -150,7 +160,7 @@ const PRICE = { one: 19, team: 59, seats: 5 };
 // The public issue form where a PayPal buyer sends the transaction id (owner watches it; the key goes by email).
 const KEY_REQUEST_URL = 'https://github.com/theluckystrike/zovo-plugin-factory/issues/new?template=zovo-pro-key.yml';
 const RETURN_MS = 2 * 60 * 60 * 1000;
-const MODULE_VERSION = '2026-11-20.conv8'; // TRIAL2-TRIAL CONV8-BADGE
+const MODULE_VERSION = '2026-11-20.conv8b'; // TRIAL2-TRIAL CONV8-BADGE CONV8FIX
 
 // TRIAL2 (wave18, 19 Nov 2026, owner 19 Nov 15:10 "scale what works"): the 7-day trial of TRIAL1 (Hex Viewer 0.3.21)
 //   in the shared module, for every listing that uses it. The first card sale came from the Hex trial panel.
@@ -370,6 +380,8 @@ const SEE_PRO_LABEL = 'See details'; // CONV6: was `See Zovo Pro (USD 19 once)`;
 const PANEL_CARD_LABEL = `Pay USD ${PRICE.one} by card`;
 // SPON1: the GitHub Sponsors button of the Pro panel (first). The license Worker /gh/ link = the USD 19 tier.
 const PANEL_SPONSORS_LABEL = `Pay with GitHub Sponsors (USD ${PRICE.one} once)`;
+// CONV8FIX: the globalState key of the last card click (no Sponsors button after it).
+const CARD_CLICK_KEY = 'zovo.cardClick';
 // CONV6 (T7): the maker note, and the local count of the files opened with the viewer.
 const MAKER_LINE = `Free features stay free. USD ${PRICE.one} once funds the Pro tools.`;
 const OPENS_KEY = 'zovo.opens';
@@ -734,6 +746,20 @@ function createLicense(o) {
   const cardUrl = gumroadRail && /^https:\/\/[A-Za-z0-9.-]*gumroad\.com\//.test(gumroadUrl) ? gumroadUrl : '';
   const sponsorsRail = () => byId('github-sponsors');
   const onSponsors = () => paymentUrl === SPONSORS_ONE_TIME || /^https:\/\/github\.com\/sponsors\//.test(paymentUrl);
+  // CONV8FIX: a card click in this extension (local only, globalState zovo.cardClick). The session copy wins over a
+  // lagging globalState read. After it, no panel and no buy pick offers GitHub Sponsors (no second payment).
+  let cardMem = null;
+  function cardClicked() {
+    if (cardMem) return true;
+    let v = null;
+    try { v = context && context.globalState && typeof context.globalState.get === 'function' ? context.globalState.get(CARD_CLICK_KEY) : null; } catch (e) { v = null; }
+    return !!(v && typeof v === 'object' && Number.isFinite(v.at));
+  }
+  function noteCardClick() {
+    cardMem = { at: Date.now() };
+    try { if (context && context.globalState && typeof context.globalState.update === 'function') Promise.resolve(context.globalState.update(CARD_CLICK_KEY, cardMem)).catch(() => {}); } catch (e) { /* the session copy still holds it */ }
+  }
+  const sponsorsOffered = () => !!paymentUrl && onSponsors() && !cardClicked();
   const listeners = new Set();
   let last = null;
   // OFFER: pause before the card return message (0 under node --test unless a test sets it).
@@ -755,12 +781,12 @@ function createLicense(o) {
       if (WORKER_BUY_RE.test(cardBuyUrl)) {
         // CONV8: the card button (CONV6) first, then GitHub Sponsors (SPON1), then See details (the /buy page)
         out.push(PANEL_CARD_LABEL);
-        if (paymentUrl && onSponsors()) out.push(PANEL_SPONSORS_LABEL);
+        if (sponsorsOffered()) out.push(PANEL_SPONSORS_LABEL); // CONV8FIX: not after a card click
         out.push(SEE_PRO_LABEL);
         if (paymentUrl && !onSponsors()) out.push(BUY_LABEL);
       } else {
         out.push(CARD_BUY_LABEL); // a direct Stripe link: that button already goes to the card page
-        if (paymentUrl) out.push(onSponsors() ? SPONSORS_BUY_LABEL : BUY_LABEL);
+        if (paymentUrl && !(onSponsors() && cardClicked())) out.push(onSponsors() ? SPONSORS_BUY_LABEL : BUY_LABEL); // CONV8FIX
       }
       if (paypalUrl) out.push(PAYPAL_LABEL);
       out.push(ENTER_KEY_LABEL);
@@ -833,7 +859,7 @@ function createLicense(o) {
     price: PRICE,
     cardOn: () => !!cardBuyUrl,
     trust: () => (cardBuyUrl ? trustHint(cardBuyUrl) : ''),
-    onCard: (surface) => payByCard(surface),
+    onCard: (surface) => payByCard(surface), // CONV8FIX: payByCard marks the card click
     onOther: (surface) => buyPick(surface, { other: true }),
   });
   const infoOn = () => !!cardBuyUrl && proInfoCfg !== false && infoPanel.available();
@@ -858,14 +884,14 @@ function createLicense(o) {
   // other: the info panel's "Other ways" button: no single-seat card row (the panel has it), plus the team card row.
   async function buyPick(surface, { other = false } = {}) {
     const items = other ? [] : [{ label: PICK_CARD, description: 'your key shows on the next page', id: 'card' }];
-    if (paymentUrl) items.push(onSponsors() ? { label: PICK_SPONSORS, description: `USD ${PRICE.one} once, needs a GitHub account`, id: 'sponsors' } : { label: BUY_LABEL, id: 'sponsors' });
+    if (paymentUrl && !(onSponsors() && cardClicked())) items.push(onSponsors() ? { label: PICK_SPONSORS, description: `USD ${PRICE.one} once, needs a GitHub account`, id: 'sponsors' } : { label: BUY_LABEL, id: 'sponsors' });
     if (paypalUrl) items.push({ label: PICK_PAYPAL, description: `USD ${PRICE.one}, the key comes by email`, id: 'paypal' });
     if (other && teamBuyUrl()) items.push({ label: PICK_TEAM, description: `${PRICE.seats} seats, by card, the key shows on the next page`, id: 'team' });
     items.push({ label: PICK_KEY, description: 'I already paid', id: 'key' });
     const pick = await vscode.window.showQuickPick(items, { title: PICK_TITLE, placeHolder: trustHint(cardBuyUrl) });
     if (!pick) return false; // Escape: nothing opens
     if (pick.id === 'card') return payByCard(surface);
-    if (pick.id === 'team') { await openArmed(cardRef(teamBuyUrl(), surface), 'card'); return false; }
+    if (pick.id === 'team') { noteCardClick(); await openArmed(cardRef(teamBuyUrl(), surface), 'card'); return false; } // CONV8FIX
     if (pick.id === 'sponsors') { await openPayment(); return false; }
     if (pick.id === 'paypal') return payWithPayPal();
     if (pick.id === 'key') return !!(await enterKey()).pro && isPro();
@@ -909,8 +935,12 @@ function createLicense(o) {
     const sep = cardBuyUrl.includes('?') ? '&' : '?';
     return `${cardBuyUrl}${sep}nn=1&ref=${encodeURIComponent(cardTag(surface))}${langQuery(cardBuyUrl)}`;
   }
-  async function payByCard(arg) {
+  // CONV8FIX: payByCard is a card click (no Sponsors button after it). openCard(arg) without the mark is the See details
+  // button of the tool panel (the same /buy page).
+  async function payByCard(arg) { return openCard(arg, true); }
+  async function openCard(arg, card = false) {
     if (cardBuyUrl) {
+      if (card) noteCardClick();
       await openArmed(cardRef(cardBuyUrl, surfaceOf(arg, 'palette')), 'card');
       return false;
     }
@@ -919,6 +949,7 @@ function createLicense(o) {
       return false;
     }
     const sep = cardUrl.includes('?') ? '&' : '?';
+    if (card) noteCardClick(); // CONV8FIX
     await openArmed(`${cardUrl}${sep}wanted=true`, 'gumroad');
     return false;
   }
@@ -1214,13 +1245,13 @@ function createLicense(o) {
     const pay = payUrlOf(cardBuyUrl);
     const btns = [];
     if (pay) btns.push(PANEL_CARD_LABEL);
-    if (gh && paymentUrl && onSponsors()) btns.push(PANEL_SPONSORS_LABEL);
+    if (gh && sponsorsOffered()) btns.push(PANEL_SPONSORS_LABEL); // CONV8FIX: not after a card click
     if (cardBuyUrl && WORKER_BUY_RE.test(cardBuyUrl)) btns.push(SEE_PRO_LABEL);
     btns.push(ENTER_KEY_LABEL);
     const pick = await info(TRIAL_ENDED_LINE, { modal: true, detail: trial.endedDetail(feature) }, ...btns);
     if (!pick) return false;
     if (pick === PANEL_SPONSORS_LABEL) { await openArmed(cardRef(gh, TRIAL_TAG_END), sponsorsRail() ? 'sponsors' : ''); return false; }
-    if (pick === PANEL_CARD_LABEL) { await openArmed(cardRef(pay, TRIAL_TAG_END), 'card'); return false; }
+    if (pick === PANEL_CARD_LABEL) { noteCardClick(); await openArmed(cardRef(pay, TRIAL_TAG_END), 'card'); return false; }
     if (pick === SEE_PRO_LABEL) { await openArmed(cardRef(cardBuyUrl, TRIAL_TAG_END), 'card'); return false; }
     if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
     return false;
@@ -1274,7 +1305,7 @@ function createLicense(o) {
       }
       return isPro();
     }
-    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { await openArmed(cardRef(payUrlOf(cardBuyUrl), surface), 'card'); return false; }
+    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { noteCardClick(); await openArmed(cardRef(payUrlOf(cardBuyUrl), surface), 'card'); return false; }
     if (pick === PANEL_SPONSORS_LABEL && ghUrlOf(cardBuyUrl)) { await openArmed(cardRef(ghUrlOf(cardBuyUrl), surface), sponsorsRail() ? 'sponsors' : ''); return false; }
     if (pick === SEE_PRO_LABEL) { await openArmed(cardRef(cardBuyUrl, surface), 'card'); return false; }
     if (pick === BUY_LABEL || pick === SPONSORS_BUY_LABEL) { await openPayment(); return false; }
@@ -1311,10 +1342,10 @@ function createLicense(o) {
     if (pick === PANEL_SPONSORS_LABEL && ghUrlOf(cardBuyUrl)) { await openArmed(cardRef(ghUrlOf(cardBuyUrl), ps), sponsorsRail() ? 'sponsors' : ''); return false; }
     // OFFER: straight to the card link (the Worker page now says what the info tab said; WHY1: one screen less).
     // CONV6 (T2): the direct card button: the Worker /pay/ link (302 to the USD 19 Payment Link), always the panel tag.
-    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { await openArmed(cardRef(payUrlOf(cardBuyUrl), ps), 'card'); return false; }
+    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { noteCardClick(); await openArmed(cardRef(payUrlOf(cardBuyUrl), ps), 'card'); return false; }
     if (offer && pick === SEE_PRO_LABEL && WORKER_BUY_RE.test(cardBuyUrl)) { await openArmed(cardRef(cardBuyUrl, ps), 'card'); return false; } // TRIAL2
     if (offer && pick === NOT_NOW_LABEL) { const u = notNowUrl(ps); if (u) await open(u); return false; } // TRIAL2
-    if (pick === CARD_LABEL || pick === CARD_BUY_LABEL || pick === SEE_PRO_LABEL) { await payByCard(surface ? { surface } : 'panel'); return false; }
+    if (pick === CARD_LABEL || pick === CARD_BUY_LABEL || pick === SEE_PRO_LABEL) { await openCard(surface ? { surface } : 'panel', pick !== SEE_PRO_LABEL); return false; } // CONV8FIX
     if (pick === NOT_NOW_LABEL) { const u = notNowUrl(surfaceOf(surface ? { surface } : 'panel', 'panel')); if (u) await open(u); return false; }
     if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
     if (pick === PAYPAL_LABEL) return payWithPayPal();
@@ -1331,14 +1362,19 @@ function createLicense(o) {
 
   // vscode://<publisher.name>/license?key=... from a license page or a receipt. Asks before it stores anything.
   // ZOVO1 keys are checked offline. Gumroad keys only when Gumroad is configured (one request, after the click).
+  // CONV8FIX: the one error for a /license link with no valid key (the /activate text). Fakes without an error API: none.
+  async function linkError() {
+    const w = vscode.window;
+    if (w && typeof w.showErrorMessage === 'function') await w.showErrorMessage(ACTIVATE_ERROR);
+  }
   async function handleUri(uri) {
     if (uri && /^\/activate\/?$/.test(uri.path || '')) return activateFromLink(uri);
     if (!uri || !/\/license\/?$/.test(uri.path || '')) return false;
     const key = new URLSearchParams(uri.query || '').get('key');
-    if (!key) return false;
+    if (!key) { await linkError(); return false; } // CONV8FIX
     const zovo = String(key).trim().startsWith(KEY_PREFIX);
     const g = byId('gumroad');
-    if (!zovo && !(g && /^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{8}){3}$/.test(String(key).trim()))) return false;
+    if (!zovo && !(g && /^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{8}){3}$/.test(String(key).trim()))) { await linkError(); return false; } // CONV8FIX
     const pick = await info(`Add a ${label} license key from the ${zovo ? 'license page' : 'Gumroad receipt'}?`, { modal: true }, 'Add key');
     if (pick !== 'Add key') return false;
     const r = zovo ? await keyRail.saveKey(key) : await g.unlock(String(key).trim());
@@ -1448,4 +1484,5 @@ module.exports = {
   VALUE_LINE, SELLER_LINE, NOT_NOW_LABEL, ACTIVATE_ERROR, TRIES_MAX, triesUsedLine, triesCount, langParam,
   PANEL_CARD_LABEL, MAKER_LINE, OPENS_KEY, opensLine, payUrlOf,
   BADGE_SURFACES, // CONV8
+  CARD_CLICK_KEY, // CONV8FIX
 };

@@ -81,7 +81,7 @@ test('cycle2a: the license module tags card links _title and _status', () => {
   assert.strictEqual(lic.surfaceOf({ surface: 'toolbar' }), 'toolbar', 'REACH1 tags unchanged');
   assert.strictEqual(lic.surfaceOf(uriOf('file:///a')), 'menu', 'Explorer and editor menus unchanged');
   assert.strictEqual(lic.surfaceOf('statusbar'), 'footer', 'the old footer alias stays');
-  assert.strictEqual(lic.MODULE_VERSION, '2026-11-20.conv8'); // TRIES1: 1 free try (OFFERAPPLY: offer module)
+  assert.strictEqual(lic.MODULE_VERSION, '2026-11-20.conv8b'); // TRIES1: 1 free try (OFFERAPPLY: offer module)
 });
 
 test('cycle2a: nothing shows at activation: no item, no pick, no message', () => {

@@ -537,7 +537,7 @@ test('PROVAL3 wiring: FEATURES, the Pro tools row, palette and Explorer entries,
   assert.strictEqual(cfg.pro_info.triesKey, TRIAL_KEY);
   assert.strictEqual(cfg.pro_info.tools.find(t => t.id === 'edit').title, row.edit.title);
   assert.strictEqual(cfg.pro_info.tools.find(t => t.id === 'summary').title, row.summary.title);
-  assert.strictEqual(require('../src/license').MODULE_VERSION, '2026-11-20.conv8', 'module version unchanged');
+  assert.strictEqual(require('../src/license').MODULE_VERSION, '2026-11-20.conv8b', 'module version unchanged');
   for (const action of ['edit', 'summary']) assert.deepStrictEqual(validateWebviewMessage({ type: 'pro', action }, 1), { ok: true, msg: { type: 'pro', action } });
   assert.strictEqual(validateWebviewMessage({ type: 'pro', action: 'rm' }, 1).ok, false);
   const main = fs.readFileSync(path.join(ROOT, 'src', 'webview', 'main.js'), 'utf8');

@@ -2,6 +2,8 @@
 
 ## 0.6.16 (2026-11-20)
 
+- Changed: after you click "Pay USD 19 by card", the Zovo Pro window no longer shows the GitHub Sponsors button. This stops a second payment for the same key. The order stays: the 7-day trial first (until you start it), then the card, then GitHub Sponsors.
+- Fixed: a vscode:// license link with no valid key now shows one error message. Before, nothing happened.
 - Changed: the Zovo Pro links ("Get Zovo Pro" and "Zovo Pro, USD 19") now open the Zovo Pro window in VS Code. Before, they opened a web page. The window opens only when you click a link.
 - Changed: in the Zovo Pro window, "Pay USD 19 by card" is now before "Pay with GitHub Sponsors". Until you start a trial, the 7-day trial button stays first. The card button opens the card page directly.
 - No price change. Free features stay free. Nothing shows when a file opens.

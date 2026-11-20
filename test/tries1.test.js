@@ -38,7 +38,7 @@ test('TRIES1: 1 free try per Pro tool, in the product and in the license module'
   assert.strictEqual(TRIAL_USES, 1);
   assert.strictEqual(TRIAL_KEY, 'tensorViewer.proTrial', 'the counter key is unchanged');
   assert.strictEqual(lic.TRIES_MAX, 1);
-  assert.strictEqual(lic.MODULE_VERSION, '2026-11-20.conv8');
+  assert.strictEqual(lic.MODULE_VERSION, '2026-11-20.conv8b');
   const { p } = fakes();
   assert.deepStrictEqual(p.trials(), Object.fromEntries(Object.keys(FEATURES).map((f) => [f, 1])));
 });
