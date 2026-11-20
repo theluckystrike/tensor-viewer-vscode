@@ -13,7 +13,7 @@ const host = require(path.join(root, 'src/reach1Host.js'));
 const P = require(path.join(root, 'src/pro/index.js'));
 const src = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 // The panel buttons in the order the module gives them (first ones), and the button that opens the card link.
-const PANEL_FIRST = ['Pay with GitHub Sponsors (USD 19 once)', 'Pay USD 19 by card', 'See details'];
+const PANEL_FIRST = ['Pay USD 19 by card', 'Pay with GitHub Sponsors (USD 19 once)', 'See details'];
 const PRODUCT = 'NumPy Viewer';
 const PREFIX = 'tensorViewer';
 const SPONSORS_BUTTON = 'Pay with GitHub Sponsors (USD 19 once)';
@@ -41,7 +41,7 @@ function fakeEnv(answer) {
 const stubRail = () => ({ id: 'github-sponsors', ready: Promise.resolve(), isPro: () => false, unlock: async () => ({ pro: false }), refresh: async () => false, remove: async () => {}, state: () => null, onDidChange: () => ({ dispose() {} }) });
 
 test('EXP3 tensor: the row style carries the PRO and lock marks', () => {
-  assert.match(IDX.MODULE_VERSION, /^2026-11-1[789]\./);
+  assert.match(IDX.MODULE_VERSION, /^2026-11-(1[789]|20)\./);
   const css = host.style('n');
   assert.ok(css.includes('.zovo-reach1-pro') && css.includes('.zovo-reach1-lock'));
   const html = R.renderToolbarRow({ tools: [{ id: 'scan', title: 'Scan Tensors for NaN, Inf and Zeros', command: 'tensorViewer.zovoPro.scan' }, { id: 'compare', title: 'Compare Two Checkpoints', command: 'tensorViewer.zovoPro.compare' }], tries: { scan: 0, compare: 1 }, commandPrefix: 'tensorViewer' });

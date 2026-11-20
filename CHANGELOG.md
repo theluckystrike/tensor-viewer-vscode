@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.16 (2026-11-20)
+
+- Changed: the Zovo Pro links ("Get Zovo Pro" and "Zovo Pro, USD 19") now open the Zovo Pro window in VS Code. Before, they opened a web page. The window opens only when you click a link.
+- Changed: in the Zovo Pro window, "Pay USD 19 by card" is now before "Pay with GitHub Sponsors". Until you start a trial, the 7-day trial button stays first. The card button opens the card page directly.
+- No price change. Free features stay free. Nothing shows when a file opens.
+
 ## 0.6.15 (2026-11-19)
 
 - New: a 7-day trial of all Pro tools. The Zovo Pro window opens only when you click a Pro tool after its free try. Its first button is now "Try all Pro tools for 7 days, free, no card". The trial starts only when you click that button. No card and no account are necessary.

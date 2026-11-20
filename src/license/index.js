@@ -121,6 +121,19 @@
 //   /gh/zovo-pro, tagged <install id>_panel_<listing>; the Worker counts the click (like /pay/) and sends a 302 to the
 //   same USD 19 tier (679878) with metadata_src=panel_<listing>. The return message offers "Unlock with GitHub
 //   Sponsors" as before. Same tier, same price.
+// CONV8 (wave18, 20 Nov 2026, CONV7 changes 1 and 3, owner yes): 0 of 8 checkouts that went through the web /buy
+//   page paid; 2 of 2 that went through the in-editor Pro panel paid.
+// - Every Pro badge (the Pro tools row "Get Zovo Pro" link, the status bar pick's "Get Zovo Pro" row, the footer link
+//   "Zovo Pro, USD 19", a viewer's own Pro section link (surface panel) and a { direct: true } link such as the
+//   REACH1 result line) opens the in-editor Pro panel, the same modal as requirePro. It no longer opens the web /buy
+//   page. Only with the license Worker as card_buy_url. The palette, menus, title bar, pill and tool picks keep the
+//   info tab, as before.
+// - Panel order: "Try all Pro tools for 7 days, free, no card" first while no trial ever started, then "Pay USD 19 by
+//   card" (the Worker /pay/, straight to the card page), then "Pay with GitHub Sponsors (USD 19 once)", then See details,
+//   PayPal, Enter a key, Not now. The badge panel tags every link <install id>_<surface>_<listing>.
+// - Card first in the Pro panel of a Pro tool (requirePro) and in the trial-end panel too. Both buttons stay.
+// - A badge click by a paid user shows one message (Pro is on). During a trial the panel has no trial button.
+// - The panel opens only after the click. Nothing on open. No price change, no new tier. Free stays free.
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -137,7 +150,7 @@ const PRICE = { one: 19, team: 59, seats: 5 };
 // The public issue form where a PayPal buyer sends the transaction id (owner watches it; the key goes by email).
 const KEY_REQUEST_URL = 'https://github.com/theluckystrike/zovo-plugin-factory/issues/new?template=zovo-pro-key.yml';
 const RETURN_MS = 2 * 60 * 60 * 1000;
-const MODULE_VERSION = '2026-11-19.trial2'; // TRIAL2-TRIAL
+const MODULE_VERSION = '2026-11-20.conv8'; // TRIAL2-TRIAL CONV8-BADGE
 
 // TRIAL2 (wave18, 19 Nov 2026, owner 19 Nov 15:10 "scale what works"): the 7-day trial of TRIAL1 (Hex Viewer 0.3.21)
 //   in the shared module, for every listing that uses it. The first card sale came from the Hex trial panel.
@@ -417,6 +430,8 @@ function payUrlOf(cardBuyUrl) {
 // CONV2: clicks on these surfaces skip the info tab and open the Worker buy page (it shows the same facts).
 // CONV3: + footer (REACH1 pick 4).
 const DIRECT_SURFACES = ['toolbar', 'status', 'footer'];
+// CONV8: clicks on these surfaces (and { direct: true } links) open the in-editor Pro panel (badgePanel), not /buy.
+const BADGE_SURFACES = ['toolbar', 'status', 'footer', 'panel'];
 // CONV3: true for a click argument that asks for the Worker page directly ({ surface, direct: true } or [{ ... }]).
 function directOf(arg) {
   const a = Array.isArray(arg) ? arg[0] : arg;
@@ -738,9 +753,10 @@ function createLicense(o) {
     const out = [];
     if (cardBuyUrl) {
       if (WORKER_BUY_RE.test(cardBuyUrl)) {
-        // SPON1: GitHub Sponsors first, then the card button (CONV6), then See details (the /buy page)
+        // CONV8: the card button (CONV6) first, then GitHub Sponsors (SPON1), then See details (the /buy page)
+        out.push(PANEL_CARD_LABEL);
         if (paymentUrl && onSponsors()) out.push(PANEL_SPONSORS_LABEL);
-        out.push(PANEL_CARD_LABEL, SEE_PRO_LABEL);
+        out.push(SEE_PRO_LABEL);
         if (paymentUrl && !onSponsors()) out.push(BUY_LABEL);
       } else {
         out.push(CARD_BUY_LABEL); // a direct Stripe link: that button already goes to the card page
@@ -827,6 +843,8 @@ function createLicense(o) {
   async function getPro(arg) {
     if (!cardBuyUrl) return openPayment();
     const surface = surfaceOf(arg, 'palette');
+    // CONV8: a Pro badge opens the in-editor Pro panel (trial first, then the direct card button), not the /buy page.
+    if ((BADGE_SURFACES.includes(surface) || directOf(arg)) && WORKER_BUY_RE.test(cardBuyUrl)) return badgePanel(surface);
     // CONV2: the Pro tools row and the status bar pick go straight to the Worker page (it says what the tab says).
     // CONV3: + footer, and a link that passes { direct: true } (the REACH1 result line, surface pick).
     if ((DIRECT_SURFACES.includes(surface) || directOf(arg)) && WORKER_BUY_RE.test(cardBuyUrl)) return payByCard(surface);
@@ -1188,15 +1206,15 @@ function createLicense(o) {
     return parts.join('\n\n');
   }
 
-  // TRIAL2: the one panel after the trial ended (the next Pro panel). Sponsors first, card, See details, Enter a key.
-  // Links carry <install id>_trialend_<listing>.
+  // TRIAL2: the one panel after the trial ended (the next Pro panel). CONV8: card first, Sponsors, See details, Enter a
+  // key. Links carry <install id>_trialend_<listing>.
   async function trialEnded(feature) {
     await trial.markEndShown();
     const gh = ghUrlOf(cardBuyUrl);
     const pay = payUrlOf(cardBuyUrl);
     const btns = [];
-    if (gh && paymentUrl && onSponsors()) btns.push(PANEL_SPONSORS_LABEL);
     if (pay) btns.push(PANEL_CARD_LABEL);
+    if (gh && paymentUrl && onSponsors()) btns.push(PANEL_SPONSORS_LABEL);
     if (cardBuyUrl && WORKER_BUY_RE.test(cardBuyUrl)) btns.push(SEE_PRO_LABEL);
     btns.push(ENTER_KEY_LABEL);
     const pick = await info(TRIAL_ENDED_LINE, { modal: true, detail: trial.endedDetail(feature) }, ...btns);
@@ -1205,6 +1223,65 @@ function createLicense(o) {
     if (pick === PANEL_CARD_LABEL) { await openArmed(cardRef(pay, TRIAL_TAG_END), 'card'); return false; }
     if (pick === SEE_PRO_LABEL) { await openArmed(cardRef(cardBuyUrl, TRIAL_TAG_END), 'card'); return false; }
     if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
+    return false;
+  }
+
+  // CONV8: the Pro panel of a Pro badge click (getPro on a BADGE_SURFACES surface). The same modal as requirePro, with
+  // no tool name: the Pro tools of this listing, the trial button first while no trial ever started, then the card
+  // button. Every link carries <install id>_<surface>_<listing>. Returns true when Pro is on after the click.
+  function badgeTitle() {
+    return product === 'this extension' ? `The Pro tools are part of ${label}.` : `The Pro tools of ${product} are part of ${label}.`;
+  }
+  function badgeDetail(offer) {
+    const parts = [];
+    const st = trial.status();
+    if (offer) parts.push(trial.offerLine());
+    else if (st.on) parts.push(`Your Pro trial runs until ${trialShowDate(st.end)}. USD ${PRICE.one} once keeps every Pro tool after it.`);
+    else if (st.started && st.ended) parts.push(`Your ${TRIAL_DAYS}-day trial ended on ${trialShowDate(st.end)}. Your files and free features keep working.`);
+    parts.push(VALUE_LINE);
+    const tried = otherToolsTried('', '');
+    const max = proinfo.triesMaxOf(proInfoCfg);
+    if (tried.length && !st.on) parts.push([`Pro tools in ${product}:`, ...tried.map((t) => `${t.title}: ${triesCount(t.used, max)}`)].join('\n'));
+    else if (proTools.length) parts.push(`Pro tools in ${product}: ${namesList(proTools, proTools.length)}.`);
+    parts.push(trial.makerLine());
+    const mine = zovoTools(vscode, selfId).filter((t) => t.proPrefix).map((t) => t.name);
+    if (mine.length) parts.push(`${label} also turns on Pro tools in the Zovo extensions you already have: ${namesList(mine)}.`);
+    const tail = [];
+    if (trustHint(cardBuyUrl)) tail.push(trustHint(cardBuyUrl));
+    tail.push(SELLER_LINE);
+    parts.push(tail.join('\n'));
+    return parts.join('\n\n');
+  }
+  async function badgePanel(surface) {
+    if (!isPro() && sharedRail) { await sharedRail.reload(false); changed(); }
+    if (paidPro()) {
+      await info(`${label} is on in ${product === 'this extension' ? 'this editor' : product}. Every Pro tool works.`);
+      return true;
+    }
+    const offer = trial.offerable();
+    const btns = offer ? [TRIAL_LABEL, ...buttons()] : buttons();
+    const renew = keyRail.renewUrl();
+    if (renew) btns.push('Renew page');
+    const pick = await info(badgeTitle(), { modal: true, detail: badgeDetail(offer) }, ...btns);
+    if (!pick) return false;
+    if (pick === TRIAL_LABEL) {
+      const ok = await trial.start();
+      last = null; changed();
+      if (ok) {
+        const st = trial.status();
+        // One message after the click (not awaited: the message stays until the user closes it).
+        Promise.resolve(info(`Pro trial on. Every Pro tool${product !== 'this extension' ? ` of ${product}` : ''} works until ${trialShowDate(st.end)}.`)).catch(() => {});
+      }
+      return isPro();
+    }
+    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { await openArmed(cardRef(payUrlOf(cardBuyUrl), surface), 'card'); return false; }
+    if (pick === PANEL_SPONSORS_LABEL && ghUrlOf(cardBuyUrl)) { await openArmed(cardRef(ghUrlOf(cardBuyUrl), surface), sponsorsRail() ? 'sponsors' : ''); return false; }
+    if (pick === SEE_PRO_LABEL) { await openArmed(cardRef(cardBuyUrl, surface), 'card'); return false; }
+    if (pick === BUY_LABEL || pick === SPONSORS_BUY_LABEL) { await openPayment(); return false; }
+    if (pick === NOT_NOW_LABEL) { const u = notNowUrl(surface); if (u) await open(u); return false; }
+    if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
+    if (pick === PAYPAL_LABEL) return payWithPayPal();
+    if (pick === 'Renew page') { await open(renew); return false; }
     return false;
   }
 
@@ -1332,6 +1409,7 @@ function createLicense(o) {
     payWithPayPal,
     sendTransactionId,
     requirePro,
+    badgePanel, // CONV8
     isPaid: paidPro, // TRIAL2: a key or a sponsorship, without the trial
     trial: { status: () => trial.status(), enabled: () => trial.enabled(), offerable: () => trial.offerable(), item: () => trial.item, start: async () => { const r = await trial.start(); last = null; changed(); return r; } }, // TRIAL2
     panelDetail,
@@ -1369,4 +1447,5 @@ module.exports = {
   PICK_TEAM, proinfo,
   VALUE_LINE, SELLER_LINE, NOT_NOW_LABEL, ACTIVATE_ERROR, TRIES_MAX, triesUsedLine, triesCount, langParam,
   PANEL_CARD_LABEL, MAKER_LINE, OPENS_KEY, opensLine, payUrlOf,
+  BADGE_SURFACES, // CONV8
 };
