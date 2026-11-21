@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.17 (2026-11-21)
+
+- Each Zovo Pro tool is now where you work. It is in the Pro tools row, in the Explorer right-click menu ("Zovo Pro: <tool>") and in the Command Palette as "<tool> (Pro, 1 free try)".
+- After a free action, the Pro tools row shows one line for a related tool. After Copy values: "Also: Scan Tensors for NaN, Inf and Zeros (1 free try)". After Save as .npy or CSV: "Also: Save Edited Copy (1 free try)". After a copy of a name or shape: "Also: Summary by Module and Dtype (1 free try)". After the viewer reloads a rewritten file: "Also: Compare Two Checkpoints (1 free try)". The first click runs the free try. A later click opens the Zovo Pro window.
+- The Zovo Pro window and this README say: "Pay once. Key works offline, no account. 14-day refund." The seller is Zovo.
+- The rating question shows one time at most, after 3 files opened on 2 different days, and never after the Zovo Pro window.
+- No price change. Free features stay free. Nothing shows when a file opens.
+
 ## 0.6.16 (2026-11-20)
 
 - Changed: after you click "Pay USD 19 by card", the Zovo Pro window no longer shows the GitHub Sponsors button. This stops a second payment for the same key. The order stays: the 7-day trial first (until you start it), then the card, then GitHub Sponsors.

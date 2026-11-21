@@ -168,6 +168,10 @@ Four tools for professional work are part of Zovo Pro, and each has 1 free try o
 | Save an edited copy | Keep or drop each tensor, rename it, cast it to float32, float16, bfloat16 or int8, edit the metadata header, and save a new `.safetensors` or `.npz` file. Works from every format the viewer opens, including GGUF (dequantized) and PyTorch files. The open file is never written. One save uses the try; Cancel uses none. |
 | Summary by module and dtype | Parameters, bytes and share per module (a tree you can fold) and per type, bits per weight, and the size of all weights at float32, float16, int8 and 4-bit. Save it as Markdown, CSV or JSON. |
 
+Each tool is in the small "Pro tools" row under the toolbar, in the Command Palette as "<tool> (Pro, 1 free try)" (for example "Scan Tensors for NaN, Inf and Zeros (Pro, 1 free try)"), and in the Explorer right-click menu as "Zovo Pro: <tool>". After a free action, the row shows one line for a related tool. Examples: after Copy values, "Also: Scan Tensors for NaN, Inf and Zeros (1 free try)"; after Save as .npy or CSV, "Also: Save Edited Copy (1 free try)". It is a line in the row, not a popup.
+
+Pay once. Key works offline, no account. 14-day refund. Seller: Zovo.
+
 Compare and Scan show a report with a filter ("Only tensors that differ", "Only tensors to check") and save it as CSV, Markdown or JSON. A notification shows the progress, and Cancel stops a long run. A 7B model in fp16 is about 14 GB, so the compare reads 28 GB from disk; expect about a minute on a fast SSD.
 
 ### Getting Pro

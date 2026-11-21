@@ -282,8 +282,8 @@ test('1 free try per feature (TRIES1, was 3), then one explanation with the ways
   assert.match(text, /^One key turns on Pro in every Zovo extension, for life\. USD 19 once\.\n\nYou tried Compare two checkpoints once for free\. Zovo Pro keeps it on for every file, with the other 3 Pro tools of NumPy Viewer\.\nReads every value/);
   assert.ok(!/3 free tries/.test(text)); // OFFERAPPLY: value line first
   assert.doesNotMatch(text, /It also turns on|free try used/);
-  assert.match(text, /funds the Pro tools\.\n\nVS Code will ask to open [^\n]+\. Choose Open\.\nThe card page shows BeLikeNative, our payments account\.$/); // OFFER: the seller line ends the panel text
-  assert.ok(!/USD 15|refund/i.test(text));
+  assert.match(text, /funds the Pro tools\.\n\nPay once\. Key works offline, no account\. 14-day refund\.\nVS Code will ask to open [^\n]+\. Choose Open\.\nThe card page shows BeLikeNative, our payments account\.$/); // OFFER: the seller line ends the panel text; REACH2: the trust line first
+  assert.ok(!/USD 15|Not happy\? Full refund/i.test(text)); // REACH2: the trust line names the live 14-day refund; no refund_days sentence
   assert.strictEqual(calls.status.length, 1);
   assert.match(calls.status[0], /^NumPy Viewer: you used the free try of compare two checkpoints on this computer, 0 left\.$/);
   pro = true;

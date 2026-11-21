@@ -305,6 +305,7 @@ class TensorEditorProvider {
       }
       tries = 0; lastStat = null;
       await sendModel(true);
+      if (reach) reach.also('compare', uri); // REACH2: after the free reload of a rewritten checkpoint
     };
     let watcher = null;
     if (vscode.workspace.getConfiguration('tensorViewer').get('autoReload', true)) {
@@ -386,6 +387,7 @@ class TensorEditorProvider {
           if (text.length > 1000000) throw new Error('This page is too long to copy.');
           await vscode.env.clipboard.writeText(text);
           post({ type: 'copied', what: 'values', text: `${msg.rows} x ${msg.cols} values` });
+          if (reach) reach.also('scan', uri); // REACH2: after a free copy of values
         } catch (e) {
           post({ type: 'copied', what: 'error', text: e.message || String(e) });
         }
@@ -394,12 +396,14 @@ class TensorEditorProvider {
       if (msg.type === 'export') {
         const r = await exportTensor(uri, model.tensors[msg.index], msg.format, msg.slice);
         post({ type: 'exported', ok: r.ok, text: r.text });
+        if (r.ok && reach) reach.also('edit', uri); // REACH2: after a free export of a tensor
         return;
       }
       if (msg.type === 'copy') {
         const text = shapeText(model.tensors[msg.index], msg.what);
         await vscode.env.clipboard.writeText(text);
         post({ type: 'copied', what: msg.what, text });
+        if (reach) reach.also('summary', uri); // REACH2: after a free copy of a name or shape
       }
     });
     const proSubs = proHost ? [
@@ -418,7 +422,7 @@ class TensorEditorProvider {
 }
 
 function activate(context) {
-  rating = createRatingPrompt({ vscode, context, extensionId: 'zovo.tensor-viewer', section: 'tensorViewer', name: 'NPZ Viewer & NPY Viewer' });
+  rating = createRatingPrompt({ vscode, context, extensionId: 'zovo.tensor-viewer', section: 'tensorViewer', name: 'NPZ Viewer & NPY Viewer', policy: 'reach2' }); // REACH2: once, 3 good files on 2 days, never after a Pro panel
   registerSupport({ vscode, context, prefix: 'tensorViewer', selfId: 'zovo.tensor-viewer' });
   // The Pro tools must never stop the free viewer: if they cannot start, the viewer works without them.
   try { proHost = registerPro({ vscode, context, openSource, openTensorFile }); } catch (e) { proHost = null; console.error('Zovo Pro tools did not start:', e && e.message); }
