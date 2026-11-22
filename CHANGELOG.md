@@ -69,7 +69,8 @@
 - Its "Pay by card (USD 19)" button now opens the Zovo Pro page on license.zovo.one at once. "Get Zovo Pro" elsewhere still opens the Zovo Pro tab first; its "Pay by card" button now sits right under the price.
 - New button in that window only: "Not now (tell us why)". It opens a page where you can pick a reason in one click. Cancel still just closes the window.
 - The Zovo Pro page opens in your VS Code display language when it has that language.
-- Prices and free features are unchanged. Nothing new shows on open.
+
+Prices and free features are unchanged. Nothing new shows on open.
 
 ## 0.6.7 (2026-11-13)
 
@@ -103,31 +104,36 @@
 
 ## 0.6.1 (2026-11-10)
 
+### Links to other Zovo extensions
+
 - "More free viewers" now starts with the Zovo extensions most related to this one. Picking one opens its Marketplace page, where you choose to install it.
 - The README has a "Support Zovo" section with GitHub Sponsors and the developer's GitHub profile, and "More tools by Zovo" lists related extensions.
 - The walkthrough ends with a step that links free Zovo extensions for the files that often come with this one. A link opens the extension page; nothing installs on its own.
 - The footer reads "Rate · More free viewers · Zovo Pro, USD 19 · PayPal · Hide". "Zovo Pro, USD 19" and the Marketplace Sponsor button open the Zovo Pro tier; "PayPal" opens the PayPal steps with the amount.
+
+### Zovo Pro
+
 - Zovo Pro buy path: the Pro message names the other Pro tools in NumPy Viewer and the number of Zovo extensions Pro covers, with 4 buttons: Get Zovo Pro (USD 19), Pay with PayPal, I already paid, Cancel. "I already paid" turns Pro on with GitHub Sponsors or a license key.
-- Turn Zovo Pro on once per computer: the other Zovo extensions you have pick it up from `~/.zovo/pro.json`, with no second sign-in or paste. After an unlock you get one offer to turn it on in your other Zovo tools; "Not now" is final.
+- Turn Zovo Pro on once per computer: the other Zovo extensions you have pick it up from `~/.zovo/pro.json`, with no second sign-in or paste. After you activate Pro, you get one offer to turn it on in your other Zovo tools; "Not now" is final.
 - "Support the developer" lists Zovo Pro first. Every Pro link opens the USD 19 Zovo Pro tier on GitHub Sponsors, not the general Sponsors page.
 - The 5 Zovo Pro commands share one "Zovo Pro" group in the Command Palette, with the same names in every Zovo extension.
-- Nothing that was free changed. No popup on open.
+
+Nothing that was free changed. No popup on open.
 
 ## 0.6.0 (2026-11-09)
 
 Everything that was free stays free. New, with the optional Zovo Pro (USD 19 once for every Zovo viewer; each tool has 3 free tries on your computer):
 
 - Compare two checkpoints: every tensor of two files, value by value. Max and mean absolute difference, RMSE, relative L2 error, cosine similarity, the count of values that differ and where the largest one is. Tensors in one file only, shape and type changes are listed. Works across formats, on quantized GGUF tensors and on Fortran-order arrays. Names also match without a `module.` or `_orig_mod.` prefix.
-- Scan all tensors: every value of every tensor, no sampling. Flags NaN, Inf, all-zero and constant tensors and float values of 10,000 or more, with exact min, max, mean, std and L2 norm.
+- Scan all tensors: every value of every tensor, no sampling. Flags NaN, Inf, all-zero and constant tensors and float values of 10,000 or more, with exact min, max, mean, std and L2 norm. On a file with no readable tensor (for example a pickle the viewer will not run), it says so and does not use a free try.
 - Both open a report you can filter and save as CSV, Markdown or JSON, and both can be cancelled.
 - "Compare with..." and "Scan all tensors" buttons at the top of the viewer, Command Palette commands, and Explorer menu entries. `tensorViewer.showProFeatures: false` hides them.
-- Scan all tensors on a file with no readable tensor (for example a pickle the viewer will not run) says so and does not use a free try.
-- A file with no tensor (for example a pickle that only calls os.system) no longer counts toward the rating question.
 - Buying Zovo Pro: the README lists the PayPal steps (USD 19, or USD 59 for a team of 5) and the transaction ID form.
 
 Also:
 
 - The rating question comes after 2 files that opened without an error in 2 sessions at least 4 hours apart (was 3 files on 2 calendar days). It still never shows after an error, at most twice in all, and the setting turns it off.
+- A file with no tensor (for example a pickle that only calls os.system) no longer counts toward the rating question.
 - "Rate it" and the Rate link in the footer open the review page of the store your editor installs from: the Visual Studio Marketplace in VS Code, Open VSX in Cursor, Windsurf, VSCodium and other editors that use Open VSX.
 - Rate is now the first footer link.
 
@@ -139,11 +145,16 @@ Also:
 
 ## 0.4.0 (2026-11-08)
 
+### PyTorch files
+
 - Opens PyTorch files: `.pt`, `.pth`, `.ckpt` and `pytorch_model*.bin`. Every tensor is listed by its full name with dtype and shape, and a click shows stats, a heatmap and the values. This covers state dicts, training checkpoints with optimizer state, Lightning checkpoints, whole saved models, TorchScript files and the format from before PyTorch 1.6. Epoch, step and loss show in the header.
 - The pickle in a PyTorch file is read without running it, with an allow-list of tensor rebuilders and plain containers. Other Python names are rated in the Metadata tab, risky ones (such as `os.system`) show a warning, and the header says whether `torch.load(weights_only=True)` should load the file.
 - A plain-text Python `.pth` path file (the kind in site-packages) opens in the text editor, as before. Only files that are not PyTorch files and read as text take this path.
 - Files that share one value many times, or contain themselves, open at once. A crafted file could keep the viewer busy for minutes before.
 - More names are rated risky, such as `_posixsubprocess`, `pydoc`, `io.open`, `torch.jit.load` and `torch.utils.cpp_extension`.
+
+### Auto-reload, listing name and rating
+
 - Auto-reload: the view reads the file again when it changes on disk and keeps the selected tensor, filter and tab. Setting: `tensorViewer.autoReload`.
 - Marketplace name is now "NPZ Viewer & NPY Viewer, PyTorch, GGUF & Safetensors (NumPy Viewer)". The extension id, commands and settings stay the same.
 - The rating question now comes after 3 files that opened without an error on 2 different days, and never after an error. "Later" asks one more time after 7 days, "No thanks" ends it, and it never asks more than 2 times. `tensorViewer.askForRating: false` turns it off.
