@@ -222,4 +222,4 @@ Open a [format request](https://github.com/theluckystrike/tensor-viewer-vscode/i
 - [Docstring Generator & Python Docstring Updater (Google, NumPy, Sphinx, JSDoc)](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-docstring-generator) writes Google, NumPy or Sphinx docstrings for Python functions and classes.
 - [TIFF Viewer & TIF Viewer (16-bit, GeoTIFF)](https://marketplace.visualstudio.com/items?itemName=zovo.tiff-viewer) opens 16-bit, float, multi-page and GeoTIFF images.
 
-See [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
+See the [extension page on zovo.one](https://vscode.zovo.one/extensions/tensor-viewer/) or [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).

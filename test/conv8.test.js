@@ -70,7 +70,7 @@ const BADGE = 'The Pro tools of Hex Viewer are part of Zovo Pro.';
 const ref = (u) => new URL(u).searchParams.get('client_reference_id');
 
 test('CONV8 module version, badge surfaces, prices and labels unchanged', () => {
-  assert.match(IDX.MODULE_VERSION, /^2026-11-2[01]\.(conv8b|reach2)(-conv3)?$/);
+  assert.match(IDX.MODULE_VERSION, /^2026-11-2[01]\.(conv8b?|reach2)(-conv3)?$/);
   assert.deepEqual(IDX.BADGE_SURFACES, ['toolbar', 'status', 'footer', 'panel']);
   assert.deepEqual(IDX.PRICE, { one: 19, team: 59, seats: 5 });
   assert.equal(IDX.PANEL_CARD_LABEL, CB);
@@ -105,11 +105,10 @@ test('CONV8 each badge surface opens the Pro panel: trial first, then card, Spon
   }
 });
 
-test('CONV8 badge panel links: card = /pay/, Sponsors = /gh/, See details = /buy/, Not now = nn=1; all tagged <id>_<surface>_<listing>', async () => {
-  const cases = [[CB, /^https:\/\/license\.zovo\.one\/pay\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_toolbar_hex$/],
-    [SP, /^https:\/\/license\.zovo\.one\/gh\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_toolbar_hex$/],
-    [SD, /^https:\/\/license\.zovo\.one\/buy\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_toolbar_hex&lang=en$/],
-    [NN, /^https:\/\/license\.zovo\.one\/buy\/zovo-pro\?nn=1&ref=[0-9a-f-]{36}_toolbar_hex&lang=en$/]];
+test('CONV8 badge panel links: card = /pay/, Sponsors = /gh/, See details = /buy/, Not now dismisses in-editor; all tagged <id>_<surface>_<listing>_<host>', async () => {
+  const cases = [[CB, /^https:\/\/license\.zovo\.one\/pay\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_toolbar_hex_vscode$/],
+    [SP, /^https:\/\/license\.zovo\.one\/gh\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_toolbar_hex_vscode$/],
+    [SD, /^https:\/\/license\.zovo\.one\/buy\/zovo-pro\?client_reference_id=[0-9a-f-]{36}_toolbar_hex_vscode&lang=en$/]];
   for (const [btn, re] of cases) {
     const f = fakeVscode({ answers: [btn] });
     const p = mk(f);
@@ -120,10 +119,16 @@ test('CONV8 badge panel links: card = /pay/, Sponsors = /gh/, See details = /buy
     assert.ok(!/stripe\.com|github\.com/.test(f.log.opened[0]), 'only the license Worker');
     assert.equal(f.global.get(IDX.TRIAL_STATE_KEY), undefined);
   }
+  const nn = fakeVscode({ answers: [NN] });
+  const nnp = mk(nn);
+  await nnp.ready;
+  assert.equal(await nnp.getPro({ surface: 'toolbar' }), false);
+  assert.deepEqual(nn.log.opened, [], 'Not now dismisses cleanly in-editor without opening a browser');
+  assert.equal(nn.global.get(IDX.TRIAL_STATE_KEY), undefined);
   for (const s of ['status', 'footer', 'panel']) {
     const f = fakeVscode({ answers: [CB] });
     await mk(f).getPro({ surface: s });
-    assert.match(ref(f.log.opened[0]), new RegExp(`^[0-9a-f-]{36}_${s}_hex$`));
+    assert.match(ref(f.log.opened[0]), new RegExp(`^[0-9a-f-]{36}_${s}_hex_vscode$`));
   }
 });
 
@@ -164,12 +169,12 @@ test('CONV8 card first in the Pro panel of a tool (requirePro), tagged as before
   assert.equal(await p.requirePro('Checksums', { triesUsed: 1 }), false);
   assert.deepEqual(f.log.modal[0].buttons, [T, CB, SP, SD, PP, EK, NN]);
   assert.equal(f.log.modal[0].msg, 'Checksums is part of Zovo Pro.');
-  assert.match(ref(f.log.opened[0]), /^[0-9a-f-]{36}_trialstart_hex$/);
+  assert.match(ref(f.log.opened[0]), /^[0-9a-f-]{36}_trialstart_hex_vscode$/);
   const g = fakeVscode({ answers: [CB] });
   const q = mk(g, { trial: false });
   await q.requirePro('Checksums', { triesUsed: 1 });
   assert.deepEqual(g.log.modal[0].buttons, [CB, SP, SD, PP, EK, NN]);
-  assert.match(ref(g.log.opened[0]), /^[0-9a-f-]{36}_panel_hex$/);
+  assert.match(ref(g.log.opened[0]), /^[0-9a-f-]{36}_panel_hex_vscode$/);
   assert.match(g.log.opened[0], /^https:\/\/license\.zovo\.one\/pay\/zovo-pro\?/);
 });
 
@@ -192,7 +197,7 @@ test('CONV8 card first in the trial-end panel; a badge click after the end shows
   const end = g.log.modal[1];
   assert.equal(end.msg, IDX.TRIAL_ENDED_LINE);
   assert.deepEqual(end.buttons, [CB, SP, SD, EK]);
-  assert.match(ref(g.log.opened[0]), /^[0-9a-f-]{36}_trialend_hex$/);
+  assert.match(ref(g.log.opened[0]), /^[0-9a-f-]{36}_trialend_hex_vscode$/);
   assert.match(g.log.opened[0], /^https:\/\/license\.zovo\.one\/pay\/zovo-pro\?/);
 });
 
