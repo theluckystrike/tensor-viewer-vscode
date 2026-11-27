@@ -216,10 +216,8 @@ Open a [format request](https://github.com/theluckystrike/tensor-viewer-vscode/i
 
 ## More tools by Zovo
 
-- [Hex Viewer & Binary Viewer, Hex Editor (Large Files)](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-hex-viewer) opens binary files of any size, with find, a data inspector and byte editing.
-- [Pickle Viewer & PKL Viewer (No Python)](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-pickle-viewer) opens Python pickle files without Python and never runs their code.
-- [NetCDF Viewer & HDF5 Viewer (NC Viewer, H5 Viewer)](https://marketplace.visualstudio.com/items?itemName=zovo.hdf5-netcdf-explorer) browses groups, attributes and values in HDF5 and NetCDF files and plots slices.
-- [Docstring Generator & Python Docstring Updater (Google, NumPy, Sphinx, JSDoc)](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-docstring-generator) writes Google, NumPy or Sphinx docstrings for Python functions and classes.
-- [TIFF Viewer & TIF Viewer (16-bit, GeoTIFF)](https://marketplace.visualstudio.com/items?itemName=zovo.tiff-viewer) opens 16-bit, float, multi-page and GeoTIFF images.
+- [Hex Viewer & Binary Viewer, Hex Editor](https://open-vsx.org/extension/zovo/zovo-hex-viewer) opens binary files of any size offline, with find, a data inspector, and byte editing.
+- [Pickle Viewer & PKL Viewer (No Python)](https://open-vsx.org/extension/zovo/zovo-pickle-viewer) inspects Python pickle files offline without running their code.
+- [NetCDF Viewer & HDF5 Viewer (NC, H5)](https://open-vsx.org/extension/zovo/hdf5-netcdf-explorer) browses groups, attributes, and array slices in HDF5 and NetCDF files.
 
-See the [extension page on zovo.one](https://vscode.zovo.one/extensions/tensor-viewer/) or [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
+Browse [Zovo extensions for Open VSX (Cursor, Windsurf, VSCodium)](https://vscode.zovo.one/open-vsx/), see the [extension page on zovo.one](https://vscode.zovo.one/extensions/tensor-viewer/), or view [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).

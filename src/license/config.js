@@ -16,22 +16,22 @@ module.exports = {
       {
         "id": "scan",
         "title": "Scan Tensors for NaN, Inf and Zeros",
-        "line": "Reads every value of every tensor in the file (no sampling) and flags NaN, Inf, all-zero and constant tensors and very large values, with exact min, max, mean, std and L2 norm per tensor."
+        "line": "Read every value of every tensor offline (no sampling) to flag NaN, Inf, all-zero, constant, and extreme weights, then save the audit as CSV, Markdown, or JSON."
       },
       {
         "id": "compare",
         "title": "Compare Two Checkpoints",
-        "line": "Reads every value of two tensor files (NumPy, PyTorch, Safetensors or GGUF, also two different formats) and lists, per tensor: max and mean absolute difference, RMSE."
+        "line": "Diff every tensor across two checkpoints (.pt, .safetensors, .gguf, .npz) offline with max/mean error, RMSE, and cosine similarity, then export the diff report."
       },
       {
         "id": "edit",
         "title": "Save Edited Copy",
-        "line": "Keep, rename and cast tensors (float32, float16, bfloat16, int8), edit the metadata, and save a new .safetensors or .npz file. The open file is never changed."
+        "line": "Drop optimizer state, rename prefixes, cast dtypes (float32, float16, bfloat16, int8), and write a clean .safetensors or .npz copy offline without touching the source file."
       },
       {
         "id": "summary",
         "title": "Summary by Module and Dtype",
-        "line": "Parameters and bytes per module (a tree by dotted names) and per type, and the size of all weights at float16, int8 and 4-bit. Save it as Markdown or CSV."
+        "line": "Break down parameter counts, bytes, and quantized size estimates (fp16, int8, 4-bit) by module tree and dtype, and export as Markdown, CSV, or JSON."
       }
     ]
   }

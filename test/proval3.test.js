@@ -512,7 +512,7 @@ test('PROVAL3 tries: with Pro on both tools run on file A and file B again and a
 
 test('PROVAL3 wiring: FEATURES, the Pro tools row, palette and Explorer entries, the webview buttons, the info tab', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '0.6.18'); // 0.6.18 (LANE12); 0.6.17 (REACH2); 0.6.13 (BIZ1)
+  assert.strictEqual(pkg.version, '0.6.19'); // 0.6.19 (LANE168); 0.6.18 (LANE12); 0.6.17 (REACH2); 0.6.13 (BIZ1)
   assert.strictEqual(FEATURES.edit.title, 'Save an edited copy');
   assert.strictEqual(FEATURES.summary.title, 'Summary by module and dtype');
   const row = Object.fromEntries(TOOLS.map(t => [t.id, t]));

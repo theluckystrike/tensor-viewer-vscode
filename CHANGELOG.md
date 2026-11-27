@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.19 (2026-11-28)
+
+- Updated: clearer offline workflow descriptions in the Zovo Pro panel for checkpoint diff, full tensor scan, edited copy export, and module summary.
+- Updated: README companion links for Open VSX editors (Cursor, Windsurf, VSCodium) and link to `vscode.zovo.one/open-vsx/`.
+- No price change. Free features stay free. Nothing shows when a file opens.
+
 ## 0.6.18 (2026-11-24)
 
 - Changed: the Zovo Pro checkout tag now names the editor host (for example VS Code, Cursor, Windsurf or VSCodium) and shows the current editor name in prompts.
